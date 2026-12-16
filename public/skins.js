@@ -87,3 +87,40 @@ d.addEventListener('DOMContentLoaded',()=>{
 });
 addEventListener('storage',e=>{if(e.key==='thamara_skin'&&S[e.newValue])paint(e.newValue)});
 })();
+
+/* إضافات: ترتيب وزجاج، سحب الشريط، التحكم في البانرات، صوت الأدمن */
+(()=>{const d=document,$=s=>d.querySelector(s),j=u=>fetch(u,{cache:'no-store'}).then(r=>r.json());
+d.addEventListener('DOMContentLoaded',()=>{
+ const st=d.createElement('style');st.textContent=`
+html[data-skin] main.wrap{display:flex;flex-direction:column}
+html[data-skin] main.wrap>*{order:2;min-width:0}html[data-skin] main.wrap>:is(.hero,.ticker){order:0}html[data-skin] main.wrap>#shop{order:1;margin-top:12px;padding-top:0}
+html[data-skin] .shopbar{position:relative;top:0;margin-block:8px}
+html[data-skin] #shop .empty{padding-block:28px}
+html[data-skin] :is(.ticker,.shopbar,.perk,.pcard,.empty){background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.03) 45%),rgba(var(--sk-s),.5);border:1px solid rgba(255,255,255,.2);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 14px 30px -20px rgba(0,0,0,.6)}
+html[data-skin] :is(header.top .bar,.shopbar){backdrop-filter:blur(14px) saturate(1.6)!important;-webkit-backdrop-filter:blur(14px) saturate(1.6)!important}
+.bctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0;padding:14px;border:1px solid var(--line2);border-radius:14px}.bctl select{width:auto}`;d.head.append(st);
+ const root=$('#root');
+ if(root){
+  /* سحب شريط الأقسام لما الجهاز قافل الحركة (الأنيميشن مش شغالة) */
+  d.addEventListener('pointerdown',e=>{const tk=e.target.closest('#tk');if(!tk||e.pointerType!=='mouse'||e.button||tk.getAnimations().length)return;
+   const box=tk.parentElement;box.style.overflow='hidden';let x=e.clientX,moved=0;
+   const mv=v=>{box.scrollLeft-=v.clientX-x;moved+=Math.abs(v.clientX-x);x=v.clientX};
+   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);if(moved>6){const stop=c=>{c.stopPropagation();c.preventDefault()};tk.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>tk.removeEventListener('click',stop,true))}};
+   addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+  const apply=async()=>{try{const [c,l]=await Promise.all([j('/api/config'),j('/api/banners')]);
+   const pin=l.findIndex(b=>String(b.id)===c.banner_pin),was=window.__heroStop;window.__heroStop=c.banner_auto==='0'||pin>=0;
+   let n=0;const t=setInterval(()=>{const s=d.querySelectorAll('#segs button');
+    if(pin>=0&&s[pin]){s[pin].click();clearInterval(t)}else if(pin<0){if(was&&!window.__heroStop&&s.length)s[([...s].findIndex(b=>b.classList.contains('on'))+1)%s.length].click();clearInterval(t)}else if(++n>40)clearInterval(t)},250)}catch(e){}};
+  apply();addEventListener('storage',e=>{if(e.key==='thamara_hero_v')apply()});
+  return}
+ /* صفحة الأدمن: صوت الكليك */
+ let ac;d.addEventListener('click',e=>{if(!e.target.closest('button,a,select,.btn,[role=switch]'))return;try{if(localStorage.getItem('thamara_mute')==='1')return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(500,t+.05);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}catch(x){}},true);
+ /* التحكم في حركة البانرات */
+ const list=$('#blist');if(!list)return;
+ const box=d.createElement('div');box.className='bctl';box.innerHTML='<b>حركة البانرات</b><select id="bauto"><option value="1">تتحرك لوحدها</option><option value="0">واقفة</option></select><b>البانر الظاهر</b><select id="bpin"></select><small id="bctlm"></small>';list.before(box);
+ const fill=async()=>{try{const [c,l]=await Promise.all([j('/api/config'),j('/api/banners')]);$('#bauto').value=c.banner_auto==='0'?'0':'1';
+  const p=$('#bpin');p.innerHTML='<option value="0">بالترتيب (من غير تثبيت)</option>';l.forEach(b=>p.add(new Option(String(b.title).replace('|',' '),b.id)));p.value=l.some(b=>String(b.id)===c.banner_pin)?c.banner_pin:'0'}catch(e){}};
+ fill();new MutationObserver(fill).observe(list,{childList:true});
+ box.onchange=async()=>{const m=$('#bctlm');try{const r=await fetch('/api/admin/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({banner_auto:$('#bauto').value,banner_pin:$('#bpin').value})});if(!r.ok)throw 0;m.textContent='اتحفظ';localStorage.setItem('thamara_hero_v',Date.now())}catch(e){m.textContent='ما اتحفظش، جرّب تاني'}};
+});})();
