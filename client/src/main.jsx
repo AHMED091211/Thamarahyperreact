@@ -4,6 +4,7 @@ import App from './App';
 import './styles/legacy.css';
 import './styles/fx.css';
 import './styles/pro.css';
+import './styles/store.css';
 
 createRoot(document.getElementById('root')).render(<App />);
 
