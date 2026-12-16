@@ -1,0 +1,39 @@
+/* ثمرة التوحيد: طبقة التصميم الجديدة للوحة الأدمن */
+[data-theme=dark]{--bg:#050d1f;--card:#0c1933;--card2:#112142;--sidebg:#08142c;--line2:rgba(160,185,255,.11)}
+.shell{grid-template-columns:264px 1fr}
+.side{margin:12px;height:calc(100vh - 24px);top:12px;border:1px solid var(--line2);border-radius:24px}
+.nav button{border-radius:14px;transition:background .2s}
+.nav button[aria-current=page]{background:var(--grad);color:var(--on);box-shadow:0 10px 24px -12px var(--gold)}
+.box,.stat,.pc,.ord{border-radius:22px}
+.pc{overflow:hidden;transition:translate .2s,border-color .2s}.pc:hover{translate:0 -3px;border-color:var(--gold)}
+.btn,.mini{border-radius:12px}
+input,select,textarea{border-radius:12px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.tb h1{font-size:1.7rem;font-weight:800}
+
+.db{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px}
+.db>*{background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:18px;box-shadow:var(--shadow);min-width:0}
+.db h2{font-size:1rem;margin:0 0 12px}
+.db small{color:var(--muted)}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(4,1fr);padding:0}
+.kpi{padding:18px;border-inline-start:1px solid var(--line2)}.kpi:first-child{border:0}
+.kpi b{display:block;font-size:1.9rem;font-weight:800;line-height:1.3}
+.up{color:var(--green)}.down{color:var(--red)}
+.sales{grid-column:span 8}.goal{grid-column:span 4;text-align:center}
+.sales svg{width:100%;height:230px;direction:ltr}
+.days{display:flex;direction:ltr;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+.ring{width:170px;height:170px;margin:6px auto 12px;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--p)*1%),var(--line2) 0);display:grid;place-items:center}
+.ring::before{content:"";grid-area:1/1;width:138px;height:138px;border-radius:50%;background:var(--card)}
+.ring b{grid-area:1/1;z-index:1;font-size:2rem}
+.board{grid-column:span 12}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.lane{background:var(--card2);border-radius:16px;padding:10px;min-height:150px;border:1px dashed transparent}
+.lane.hot{border-color:var(--gold);background:var(--soft)}
+.lane h3{font-size:.9rem;margin:0 0 8px;display:flex;justify-content:space-between}
+.oc{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin-bottom:8px;cursor:grab;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.oc small{display:block}
+.oc button{border:0;border-radius:10px;background:var(--soft);color:var(--gold2);font:700 .78rem var(--disp);padding:6px 10px;cursor:pointer}
+.wal{grid-column:span 6}.stock{grid-column:span 6}
+.line{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line2)}.line:last-of-type{border:0}
+@media(max-width:1100px){.kpis{grid-template-columns:1fr 1fr}.sales,.goal,.wal,.stock{grid-column:span 12}.lanes{grid-template-columns:1fr}}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{margin:0;height:auto;top:0;border-radius:0}}
