@@ -1,4 +1,3 @@
-import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { reduce } from '../lib/util';
@@ -7,16 +6,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 let lenis = null;
 
-/* Lenis متربط بـ ticker بتاع GSAP: نفس الساعة بتحرّك السكرول والـ ScrollTrigger.
-   مع prefers-reduced-motion مفيش Lenis والسكرول بيفضل native. */
+/* سكرول الجهاز العادي (من غير Lenis): أخف ومفيش تقطيع */
 export function initSmooth() {
-  if (reduce) return () => {};
-  lenis = new Lenis({ autoRaf: false, anchors: false });
-  lenis.on('scroll', ScrollTrigger.update);
-  const tick = t => lenis && lenis.raf(t * 1000);
-  gsap.ticker.add(tick);
-  gsap.ticker.lagSmoothing(0);
-  return () => { gsap.ticker.remove(tick); lenis && lenis.destroy(); lenis = null; };
+  return () => {};
 }
 
 export const lockScroll = on => { if (lenis) on ? lenis.stop() : lenis.start(); };
