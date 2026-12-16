@@ -15,7 +15,7 @@
 <script>
 /* الوضع الليلي/النهاري: اختيار الزائر وإلا نفس جهازه. بيشتغل قبل الرسم عشان مفيش وميض. */
 (function(){var t;try{t=localStorage.getItem("thamara_theme")}catch(e){}
-if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+if(t!=="dark"&&t!=="light")t="dark";
 document.documentElement.dataset.theme=t;
 var m=document.getElementById("tc");if(m)m.content=t==="dark"?"#07132a":"#f3f5f9"})();
 </script>
