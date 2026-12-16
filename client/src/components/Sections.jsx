@@ -20,9 +20,24 @@ export function Ticker() {
       <Ico n={catIcon(n) || 'home'} />{n}
     </button>
   ));
+  // سحب شريط الأقسام بالماوس (بنحرّك وقت الأنيميشن نفسه)
+  const grab = e => {
+    const tk = e.currentTarget, an = tk.getAnimations()[0];
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !an) return;
+    const pct = parseFloat(String(an.effect.getKeyframes().at(-1).transform).split('(')[1]);
+    const dur = an.effect.getTiming().duration, dist = tk.scrollWidth * pct / 100;
+    if (!dist) return;
+    let x = e.clientX, moved = 0;
+    const move = ev => { const dx = ev.clientX - x; x = ev.clientX; moved += Math.abs(dx); an.currentTime = (((an.currentTime + dx / dist * dur) % dur) + dur) % dur; };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      if (moved > 6) { const stop = c => { c.stopPropagation(); c.preventDefault(); }; tk.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => tk.removeEventListener('click', stop, true)); }
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  };
   return (
     <Reveal className="ticker" aria-label="تصفّح الأقسام" y={18}>
-      <div className="tk" id="tk">{items('a')}{items('b')}{items('c')}{items('d')}</div>
+      <div className="tk" id="tk" onPointerDown={grab} style={{ cursor: 'grab', userSelect: 'none' }}>{items('a')}{items('b')}{items('c')}{items('d')}</div>
     </Reveal>
   );
 }

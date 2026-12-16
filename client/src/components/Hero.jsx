@@ -22,7 +22,7 @@ function Art({ s, idx }) {
 }
 
 function Slide({ s, idx, on, ready, saffron, onCta }) {
-  const lines = String(s.title).split('|');
+  const lines = String(window.T(s.title)).split('|');
   return (
     <article className={`slide tone-${s.tone}${on ? ' on' : ''}`} data-i={idx}>
       {on ? <div className="fx-rays" aria-hidden="true"><LightRays raysColor={saffron} {...RAYS} /></div> : null}
@@ -77,7 +77,26 @@ export function Hero({ ready }) {
   }, [i, paused, n, goTo]);
 
   // لما الزائر يسحب البانر بإيده نحدّد الأقرب للنص
+  // سحب البانر بالماوس
+  const drag = useRef(null), dragged = useRef(false);
+  const down = e => { dragged.current = false; if (e.pointerType === 'mouse' && e.button === 0 && n > 1) drag.current = { x: e.clientX, left: box.current.scrollLeft, dx: 0 }; };
+  const move = e => {
+    const d = drag.current, c = box.current; if (!d) return;
+    d.dx = e.clientX - d.x;
+    if (!dragged.current && Math.abs(d.dx) < 6) return;
+    if (!dragged.current) { dragged.current = true; c.setPointerCapture(e.pointerId); c.style.scrollSnapType = 'none'; c.style.cursor = 'grabbing'; }
+    c.scrollLeft = d.left - d.dx;
+  };
+  const up = () => {
+    const d = drag.current, c = box.current; drag.current = null;
+    if (!d || !dragged.current) return;
+    const rtl = getComputedStyle(c).direction === 'rtl';
+    goTo(Math.abs(d.dx) > 60 ? i + ((d.dx > 0) === rtl ? 1 : -1) : i);
+    c.style.cursor = 'grab'; setTimeout(() => { c.style.scrollSnapType = ''; }, 600);
+  };
+
   const onScroll = () => {
+    if (drag.current) return;
     clearTimeout(settle.current);
     settle.current = setTimeout(() => {
       const c = box.current; if (!c) return;
@@ -108,7 +127,9 @@ export function Hero({ ready }) {
   return (
     <section className="hero" aria-label="عروض">
       <div className="hero-box" onPointerEnter={hold} onPointerDown={hold} onPointerLeave={release} onPointerUp={release} onPointerMove={parallax}>
-        <div className="slides" id="slides" ref={box} onScroll={onScroll}>
+        <div className="slides" id="slides" ref={box} onScroll={onScroll} style={{ cursor: 'grab', userSelect: 'none' }}
+          onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+          onDragStart={e => e.preventDefault()} onClickCapture={e => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); dragged.current = false; } }}>
           {slides.map((s, k) => <Slide key={k} s={s} idx={k} on={k === i} ready={ready} saffron={saffron} onCta={onCta} />)}
         </div>
         <div className={'segs' + (paused ? ' paused' : '')} id="segs">
