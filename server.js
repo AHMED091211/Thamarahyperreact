@@ -104,7 +104,7 @@ async function init() {
 }
 
 // ---------- public API ----------
-const CONFIG_KEYS = ['whatsapp', 'messenger', 'address', 'hours', 'facebook', 'instagram', 'tiktok', 'announcement', 'shipping_fee', 'free_over',
+const CONFIG_KEYS = ['banner_auto', 'banner_pin', 'whatsapp', 'messenger', 'address', 'hours', 'facebook', 'instagram', 'tiktok', 'announcement', 'shipping_fee', 'free_over',
   'pay_cod', 'pay_vodafone', 'pay_instapay', 'vodafone_number', 'vodafone_name', 'instapay_handle', 'instapay_name'];
 const getSetting = async (k, d = '') => { const { rows } = await pool.query('SELECT value FROM settings WHERE key=$1', [k]); return rows[0] ? rows[0].value : d; };
 app.get('/api/config', wrap(async (req, res) => {
@@ -349,6 +349,8 @@ app.post('/api/admin/settings', auth, wrap(async (req, res) => {
   for (const k of ['address', 'hours', 'facebook', 'instagram', 'tiktok', 'announcement', 'messenger', 'vodafone_name', 'instapay_handle', 'instapay_name']) if (k in b) out[k] = clean(b[k], 200);
   if ('vodafone_number' in b) out.vodafone_number = clean(b.vodafone_number, 20).replace(/[^\d+]/g, '');
   for (const k of ['pay_cod', 'pay_vodafone', 'pay_instapay']) if (k in b) out[k] = b[k] === true || b[k] === '1' ? '1' : '0';
+  if ('banner_auto' in b) out.banner_auto = b.banner_auto === '0' ? '0' : '1';
+  if ('banner_pin' in b) out.banner_pin = String(Math.max(0, parseInt(b.banner_pin, 10) || 0));
   for (const k of ['shipping_fee', 'free_over']) if (k in b) out[k] = String(Math.max(0, Number(b[k]) || 0));
   for (const [k, v] of Object.entries(out)) await pool.query(`INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value`, [k, v]);
   res.json({ ok: true });
