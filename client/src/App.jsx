@@ -10,6 +10,7 @@ import { CartDrawer } from './components/Cart';
 import { initSmooth, lockScroll, watchLayout } from './fx/smooth';
 import { installSound } from './fx/sound';
 import { installRipple } from './fx/effects';
+import { installSpotlight } from './fx/spotlight';
 import { reduce } from './lib/util';
 
 function Splash({ out }) {
@@ -42,6 +43,7 @@ function Shell() {
   useEffect(() => initSmooth(), []);       // Lenis + ربطه بـ gsap.ticker
   useEffect(() => installRipple(), []);
   useEffect(() => installSound(), []);
+  useEffect(() => installSpotlight(), []);
   useEffect(() => watchLayout(), []);      // ScrollTrigger.refresh لما الارتفاع يتغيّر
 
   // فتح أي شيت بيقفل سكرول الصفحة (ومعاه Lenis)
