@@ -41,7 +41,7 @@ export function Header() {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('thamara_theme', next); } catch (e) {}
-    const tc = document.getElementById('tc'); if (tc) tc.content = next === 'dark' ? '#07132a' : '#f3f5f9';
+    const tc = document.getElementById('tc'); if (tc) tc.content = next === 'dark' ? '#080f22' : '#f3f5f9';
     const f = document.querySelector('#cp iframe'); if (f) try { f.contentDocument.documentElement.dataset.theme = next; } catch (e) {}
   };
 
