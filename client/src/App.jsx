@@ -8,6 +8,7 @@ import { TabBar } from './components/TabBar';
 import { ProductSheet, OrdersSheet, IosSheet } from './components/Sheets';
 import { CartDrawer } from './components/Cart';
 import { initSmooth, lockScroll, watchLayout } from './fx/smooth';
+import { installSound } from './fx/sound';
 import { installRipple } from './fx/effects';
 import { reduce } from './lib/util';
 
@@ -40,6 +41,7 @@ function Shell() {
 
   useEffect(() => initSmooth(), []);       // Lenis + ربطه بـ gsap.ticker
   useEffect(() => installRipple(), []);
+  useEffect(() => installSound(), []);
   useEffect(() => watchLayout(), []);      // ScrollTrigger.refresh لما الارتفاع يتغيّر
 
   // فتح أي شيت بيقفل سكرول الصفحة (ومعاه Lenis)
