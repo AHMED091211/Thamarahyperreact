@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Ico } from './Ico';
 import BlurText from '../reactbits/BlurText';
+import LightRays from '../reactbits/LightRays';
 import StarBorder from '../reactbits/StarBorder';
 import { useStore } from '../lib/store';
 import { scrollToEl } from '../fx/smooth';
 import { DEFAULT_SLIDES, TONES, reduce } from '../lib/util';
+
+const RAYS = {
+  raysOrigin: 'top-center', raysSpeed: 0.6, lightSpread: 0.55, rayLength: 2.4, rayDensity: 1, raySharpness: 0.3,
+  glow: 0.5, haze: 0.3, atmosphere: 0, intensity: 0.85, followMouse: false, mouseInfluence: 0.08,
+  cursorShadow: false, clickPulse: false, intro: true, opacity: 0.9, maxDevicePixelRatio: 0.75
+};
 
 function Art({ s, idx }) {
   if (s.cluster) return (<><span className="o o1" /><span className="o o2" /><span className="cl">{s.cluster.map((k, j) => <span className={`ci c${j}`} key={k}><Ico n={k} /></span>)}</span></>);
@@ -13,10 +20,11 @@ function Art({ s, idx }) {
   return (<><span className="o o1" /><span className="o o2" /><Ico n={s.icon || 'basket'} /></>);
 }
 
-function Slide({ s, idx, on, ready, onCta }) {
+function Slide({ s, idx, on, ready, saffron, onCta }) {
   const lines = String(window.T(s.title)).split('|');
   return (
     <article className={`slide tone-${s.tone}${on ? ' on' : ''}`} data-i={idx}>
+      {on ? <div className="fx-rays" aria-hidden="true"><LightRays raysColor={saffron} {...RAYS} /></div> : null}
       <div className="s-txt">
         <h2>
           {lines.map((l, k) => (
@@ -49,6 +57,7 @@ export function Hero({ ready }) {
   const [paused, setPaused] = useState(false);
   const [epoch, setEpoch] = useState(0);
   const box = useRef(null), settle = useRef();
+  const saffron = useMemo(() => getComputedStyle(document.documentElement).getPropertyValue('--saffron').trim() || '#ffb41f', []);
 
   const scrollSlide = useCallback(k => {
     const c = box.current, sl = c && c.children[k];
@@ -120,7 +129,7 @@ export function Hero({ ready }) {
         <div className="slides" id="slides" ref={box} onScroll={onScroll} style={{ cursor: 'grab', userSelect: 'none' }}
           onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
           onDragStart={e => e.preventDefault()} onClickCapture={e => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); dragged.current = false; } }}>
-          {slides.map((s, k) => <Slide key={k} s={s} idx={k} on={k === i} ready={ready} onCta={onCta} />)}
+          {slides.map((s, k) => <Slide key={k} s={s} idx={k} on={k === i} ready={ready} saffron={saffron} onCta={onCta} />)}
         </div>
         <div className={'segs' + (paused ? ' paused' : '')} id="segs">
           {n > 1 ? slides.map((_, k) => (
