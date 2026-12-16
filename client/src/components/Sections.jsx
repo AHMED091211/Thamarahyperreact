@@ -10,12 +10,18 @@ import CountUp from '../reactbits/CountUp';
 
 /* ---------- الشريط المتحرك ---------- */
 export function Ticker() {
-  const { cats, products } = useStore();
+  const { cats, products, setCat } = useStore();
   const names = cats.filter(c => products.some(p => p.cat === c.name)).map(c => c.name);
   const list = names.length ? names : ['بقالة وتموين', 'خضار وفاكهة', 'ألبان وبيض', 'لحوم ودواجن', 'مخبوزات وحلويات', 'مشروبات', 'منظفات'];
-  const items = k => list.map(n => <span key={k + n}><Ico n={catIcon(n) || 'home'} />{n}</span>);
+  const pick = n => { setCat(n); scrollToEl('#shop'); };
+  // أول مجموعة هي اللي بتتركّز عليها لوحة المفاتيح، والباقي نسخ للّفة المتصلة
+  const items = k => list.map(n => (
+    <button type="button" className="tk-i" key={k + n} onClick={() => pick(n)} tabIndex={k === 'a' ? 0 : -1} aria-hidden={k === 'a' ? undefined : true}>
+      <Ico n={catIcon(n) || 'home'} />{n}
+    </button>
+  ));
   return (
-    <Reveal className="ticker" aria-hidden="true" y={18}>
+    <Reveal className="ticker" aria-label="تصفّح الأقسام" y={18}>
       <div className="tk" id="tk">{items('a')}{items('b')}{items('c')}{items('d')}</div>
     </Reveal>
   );
