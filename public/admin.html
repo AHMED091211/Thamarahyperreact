@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#f6f4ef"><title>لوحة التحكم | ثمرة التوحيد</title>
-<script>(function(){var t;try{t=localStorage.getItem("thamara_theme")}catch(e){}if(t!=="dark"&&t!=="light")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})();</script>
+<script>(function(){var t;try{t=localStorage.getItem("thamara_theme")}catch(e){}if(t!=="dark"&&t!=="light")t="dark";document.documentElement.dataset.theme=t})();</script>
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -453,9 +453,11 @@ async function loadDash() {
   const by = Object.fromEntries(s.days.map(d => [d.d, d])), days = [], base = new Date(s.today_key + "T12:00:00Z");
   for (let i = 6; i >= 0; i--) { const d = new Date(base - i * 864e5), k = d.toISOString().slice(0, 10); days.push({ k, l: d.toLocaleDateString("ar-EG", { weekday: "short", timeZone: "UTC" }), ...(by[k] || { c: 0, s: 0 }) }); }
   const mx = Math.max(1, ...days.map(d => d.s));
+  if (!$("#chart")) return;
   $("#chart").innerHTML = days.map(d => `<div class="${d.s ? "" : "z"}" title="${money(d.s)}"><b>${d.c || ""}</b><i style="height:${d.s ? Math.max(6, d.s / mx * 130) : 4}px"></i>${d.l}</div>`).join("");
 }
 function recent() {
+  if (!$("#recent")) return;
   $("#recent").innerHTML = orders.length ? orders.slice(0, 5).map(o => `<div class="urow"><div class="m"><b>#${o.id} · ${esc(o.name)}</b><br><small class="st-${o.status}">${STATUS[o.status]}</small></div><b style="color:var(--gold2)">${money(o.total)}</b></div>`).join("") + `<button class="btn g s" style="margin-top:10px" onclick="go('orders')">كل الطلبات</button>` : `<div class="empty">${ico("bag")}<p>لسه مفيش طلبات. أول ما زبون يطلب هتلاقيه هنا.</p></div>`;
 }
 
@@ -706,4 +708,4 @@ window.addEventListener("pagehide", () => { if (sdirty) saveSettings.now(); });
 addEventListener("hashchange", () => me && route());
 api("GET", "/api/me").then(u => { me = u; showApp(); }).catch(showLogin);
 </script>
-<script src="/admin-pro.js"></script></body></html>
+<script src="/admin-pro.js"></script><script src="/admin-fx.js" defer></script></body></html>
