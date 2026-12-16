@@ -1,0 +1,182 @@
+/* ثمرة التوحيد: هوية بصرية جديدة للمتجر
+   فكرة التصميم: فلاير هايبر ماركت. كحلي وزعفران، عناوين عريضة، وسعر على ليبل الرف.
+   الملف ده بيتحمّل آخر ملف عشان يغلب أي تعارض مع الستايلات القديمة. */
+
+/* ---------- الألوان والخطوط ---------- */
+:root{
+  --bg:#f3f5f9;--surf:#fff;--surf2:#e9edf4;--ink:#0a1b44;--ink2:#3d4a6b;--muted:#6b7590;
+  --line:rgba(10,27,68,.1);--line2:rgba(10,27,68,.2);
+  --saffron:#ffb41f;--on-saffron:#1a1204;--mint:#0e9f6e;--coral:#e5412d;--sky:#2457d6;
+  --accent:#9a5b00;--accent-soft:rgba(255,180,31,.2);
+  --shadow:0 1px 2px rgba(10,27,68,.06);--shadow-lg:0 24px 60px -28px rgba(10,27,68,.5);
+  --ph:#e6ebf4;--shade:rgba(10,27,68,.55);
+  --disp:'Lalezar','Changa',Tahoma,sans-serif;
+  --body:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif;
+  --r:14px;
+}
+[data-theme=dark]{
+  --bg:#080f22;--surf:#111b38;--surf2:#1a2750;--ink:#eef1f9;--ink2:#b5bdd3;--muted:#8a94b0;
+  --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.18);
+  --accent:#ffc247;--accent-soft:rgba(255,194,71,.16);--shadow:none;--ph:#16224a;
+}
+body{background:var(--bg);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{letter-spacing:0}
+
+/* ---------- الهيدر ---------- */
+header.top{background:var(--surf);border-bottom:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+header.top.scrolled{box-shadow:0 8px 24px -18px rgba(10,27,68,.5)}
+header.top .bar{margin:0 auto;max-width:1180px;width:100%;padding:10px 18px;border:0;border-radius:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+.brand .lg{box-shadow:0 0 0 2px var(--saffron),0 0 0 5px var(--surf)}
+.brand b{font-family:var(--disp);font-weight:400;font-size:1.55rem;line-height:1}
+.brand small{color:var(--accent);letter-spacing:.3em}
+.search input{border-radius:12px;background:var(--surf2);border:1px solid transparent;padding-block:11px}
+.search input:hover{border-color:var(--line2)}
+.search input:focus{background:var(--surf);border-color:var(--ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.ib{border-radius:12px;background:var(--surf2);border-color:transparent}
+.ib:hover{background:var(--surf2);border-color:var(--ink);color:var(--ink)}
+.inst{border-radius:12px;animation:none;box-shadow:0 2px 0 rgba(10,27,68,.25)}
+#adm{background:var(--ink);color:#fff;border:0}
+#adm span{color:#fff}
+#adm button{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff;border-radius:8px}
+#adm button:hover{border-color:var(--saffron);color:var(--saffron)}
+[data-theme=dark] #adm{background:#0c1530;border-bottom:1px solid var(--line)}
+
+/* ---------- الهيرو ---------- */
+.hero{gap:12px}
+.slide{border-radius:20px;border:0;min-height:380px;box-shadow:none;padding:40px 44px;background:var(--t1);color:var(--tx)}
+.slide::before{background:none}
+.slide::after{opacity:.1;background-image:radial-gradient(currentColor 1.3px,transparent 1.6px);background-size:20px 20px;mask-image:linear-gradient(90deg,transparent 30%,#000)}
+.tone-saffron{--t1:#ffb41f;--t2:#0a1b44;--tx:#1a1204}
+.tone-mint{--t1:#0e9f6e;--t2:#055c40;--tx:#fff}
+.tone-coral{--t1:#e5412d;--t2:#8c1d10;--tx:#fff}
+.tone-ink{--t1:#0a1b44;--t2:#0a1b44;--tx:#fff}
+.tone-sky{--t1:#2457d6;--t2:#12307f;--tx:#fff}
+.s-txt{max-width:520px}
+.slide h2,.s-txt h2{font-family:var(--disp);font-weight:400;font-size:clamp(2.4rem,4.4vw,4.1rem);line-height:1.15}
+.s-txt p{font-size:1.1rem;font-weight:500;opacity:.92!important}
+.fx-rays{display:none}
+.cta{border-radius:12px;padding:13px 26px;font-weight:700;box-shadow:0 3px 0 rgba(0,0,0,.28);background:#fff;color:var(--ink)}
+.cta:hover{transform:translateY(-2px) scale(1)}
+.tone-saffron .cta{background:var(--ink);color:#fff}
+.tone-ink .cta{background:var(--saffron);color:#1a1204}
+.cta.star-border{background:#fff;color:var(--ink)}
+.tone-saffron .cta.star-border{background:var(--ink);color:#fff}
+.tone-ink .cta.star-border{background:var(--saffron);color:#1a1204}
+.sticker{background:#fff;color:var(--ink);border-radius:0;font-family:var(--disp);font-weight:400;font-size:1.2rem}
+.segs button{height:4px;background:var(--line2);border-radius:2px}
+.segs button i{background:var(--ink);border-radius:2px}
+[data-theme=dark] .segs button i{background:var(--saffron)}
+.s-art .o{opacity:.18}
+.s-art .logo-art{box-shadow:0 0 0 4px rgba(255,255,255,.9),0 22px 40px -16px rgba(0,0,0,.5)}
+
+/* ---------- مربعات الأرقام (بينتو) ---------- */
+.bento{gap:10px}
+.tile,.perk,.shopbar{background:var(--surf);border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+.tile{border-radius:var(--r);padding:16px 18px;transition:border-color .15s,translate .15s}
+.tile:hover{translate:0 -2px;border-color:var(--ink)}
+.tile .i{color:var(--accent)}
+.tile b{font:400 2.3rem/1.1 var(--disp)}
+.tile.wide{background:var(--ink);border-color:var(--ink);color:#fff}
+.tile.wide .i{color:var(--saffron)}
+.tile.wide small{color:rgba(255,255,255,.85);font-weight:600}
+[data-theme=dark] .tile.wide{background:var(--saffron);border-color:var(--saffron)}
+[data-theme=dark] .tile.wide,[data-theme=dark] .tile.wide small,[data-theme=dark] .tile.wide .i{color:#1a1204}
+
+/* ---------- شريط الأقسام المتحرك ---------- */
+.ticker{margin:18px 0 4px;border:0;border-radius:12px;background:var(--ink);padding:11px 0;mask-image:none;-webkit-mask-image:none}
+.tk span{color:#fff;font-family:var(--disp);font-weight:400;font-size:1.15rem}
+.tk .i{color:var(--saffron)}
+[data-theme=dark] .ticker{background:var(--surf2)}
+
+/* ---------- عناوين الأقسام ---------- */
+.sh h2{font-family:var(--disp);font-weight:400;font-size:2rem;line-height:1.2}
+.sh h2 .i,.sh h2 .i{box-sizing:content-box;width:1em;height:1em;padding:8px;border-radius:10px;background:var(--ink);color:var(--saffron)}
+[data-theme=dark] .sh h2 .i{background:var(--saffron);color:#1a1204}
+
+/* ---------- الأقسام ---------- */
+.depts{gap:10px}
+.dept{border:0;border-radius:var(--r);min-height:132px;background:var(--t1);color:var(--tx);transition:translate .15s,box-shadow .15s}
+.dept:hover{transform:none;translate:0 -3px;box-shadow:0 10px 0 -6px var(--t2)}
+.dept:nth-child(7n+1){grid-column:span 2}
+.dept .ic{border-radius:10px;backdrop-filter:none}
+.dept b{font-family:var(--disp);font-weight:400;font-size:1.3rem}
+.dept>.i{opacity:.22}
+.dept.tone-saffron{--t1:#ffb41f}
+
+/* ---------- كارت المنتج ---------- */
+.grid{gap:14px}
+.pcard{background:var(--surf);border:1px solid var(--line);border-radius:var(--r);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;transition:translate .15s,border-color .15s,box-shadow .15s}
+.pcard:hover{translate:0 -3px;border-color:var(--ink);box-shadow:0 12px 24px -18px rgba(10,27,68,.6)}
+[data-theme=dark] .pcard:hover{border-color:var(--saffron)}
+.pimg{border-radius:10px;margin:8px 8px 0;background:var(--ph)}
+.pinfo small{color:var(--accent);font-weight:600}
+.pinfo h3{font-weight:600;font-size:.97rem}
+.fav{border-radius:10px;backdrop-filter:none;background:var(--surf);border:1px solid var(--line);top:14px}
+.off{border-radius:6px;transform:none;font-family:var(--disp);font-weight:400;font-size:1.05rem;padding:0 9px;background:var(--coral);box-shadow:none;line-height:1.5}
+.star{border-radius:6px}
+.sold{font-family:var(--disp);font-weight:400;font-size:1.2rem}
+/* ليبل الرف: أصفر بسعر كبير */
+.ptag{border-radius:0;background:var(--saffron);color:#1a1204;font-weight:400;padding:2px 12px 2px 16px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+.ptag b{font-family:var(--disp);font-weight:400;font-size:1.5rem;line-height:1.3}
+.ptag i{font-weight:700}
+.ptag.big b{font-size:2.1rem}
+.was{font-size:.8rem}
+.plus,.step{border-radius:10px}
+.plus{background:var(--ink);color:#fff}
+[data-theme=dark] .plus{background:var(--saffron);color:#1a1204}
+.plus:hover{background:var(--saffron);color:#1a1204;transform:none}
+.step{background:var(--ink);color:#fff}
+[data-theme=dark] .step{background:var(--saffron);color:#1a1204}
+
+/* ---------- الفلاتر ---------- */
+.shopbar{border-radius:var(--r);padding:8px}
+.chip{border-radius:10px;padding:7px 15px;background:var(--surf2);border-color:transparent;color:var(--ink2)}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);transform:none}
+[data-theme=dark] .chip[aria-pressed=true]{background:var(--saffron);color:#1a1204;border-color:var(--saffron)}
+.sort{border-radius:10px}
+.empty{border-radius:var(--r);background:var(--surf)}
+
+/* ---------- المميزات ---------- */
+.perk{border-radius:var(--r);padding:16px 18px}
+.perk .ic{border-radius:10px;background:var(--ink);color:var(--saffron)}
+[data-theme=dark] .perk .ic{background:var(--saffron);color:#1a1204}
+
+/* ---------- الفوتر ---------- */
+footer{margin-top:56px;background:#0a1b44;color:#fff;border:0;padding:44px 0 22px}
+[data-theme=dark] footer{background:#050a18;border-top:1px solid var(--line)}
+footer .fb b{font-family:var(--disp);font-weight:400;font-size:1.6rem;color:#fff}
+footer h4{font-family:var(--disp);font-weight:400;font-size:1.3rem;color:var(--saffron)}
+footer p,footer .copy,footer .linkbtn{color:rgba(255,255,255,.78)}
+footer p .i{color:var(--saffron)}
+footer a{color:var(--saffron)}
+footer .soc a{border-color:rgba(255,255,255,.25);color:#fff}
+footer .copy{border-color:rgba(255,255,255,.14)}
+
+/* ---------- شريط التنقل ---------- */
+.tabbar{background:var(--surf);border:1px solid var(--line2);border-radius:18px;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 14px 34px -18px rgba(10,27,68,.7)}
+.tabbar .pill{background:var(--saffron);border-radius:14px}
+.tab{border-radius:14px}
+.tab[aria-current=true]{color:#1a1204}
+.tab .bdg{background:var(--coral)}
+@media(min-width:1180px){
+  .tabbar{border-radius:var(--r)}
+  .tabbar .tab[aria-current=true]{background:var(--saffron);color:#1a1204}
+}
+
+/* ---------- الشيتات والسلة ---------- */
+.sheet{border-radius:20px 20px 0 0}
+.drawer{background:var(--bg)}
+.tag-btn,.btn,button.pri{border-radius:12px}
+#splash{background:#0a1b44}
+#splash b{font-family:var(--disp);font-weight:400;font-size:2.8rem}
+
+/* ---------- موبايل ---------- */
+@media(max-width:700px){
+  .slide{padding:26px 22px;min-height:340px;border-radius:16px}
+  .slide h2,.s-txt h2{font-size:clamp(2.3rem,11vw,3.2rem)}
+  .sh h2{font-size:1.6rem}
+  .ptag b{font-size:1.3rem}
+  .dept:nth-child(7n+1){grid-column:auto}
+  .s-art{opacity:.28}
+}
