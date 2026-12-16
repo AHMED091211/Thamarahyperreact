@@ -183,7 +183,8 @@ main{padding-bottom:100px}.two{grid-template-columns:1fr}.tb h1{font-size:1.6rem
 .cpcode{font-family:monospace;font-weight:700;letter-spacing:.08em;direction:ltr;background:var(--soft);color:var(--gold2);border-radius:10px;padding:2px 12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lg{display:block;background:var(--logo) center/cover no-repeat;border-radius:50%;flex:none}
-</style></head><body>
+</style><link rel="stylesheet" href="/admin-pro.css">
+</head><body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M4 12.5H2M20 12.5h2"/><path d="M6.5 10c0-2.8 2.4-4.5 5.5-4.5s5.5 1.7 5.5 4.5M12 5.5V3.8M10.5 3.8h3"/></symbol>
 <symbol id="i-utensils" viewBox="0 0 24 24"><ellipse cx="7" cy="6.5" rx="2.6" ry="3.6"/><path d="M7 10.2V21"/><path d="M15 3v5a3 3 0 0 0 6 0V3M18 11v10"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 3.5l9 8M5.5 9.5V20.5h13V9.5M10 20.5v-6h4v6"/></symbol>
@@ -704,4 +705,5 @@ window.addEventListener("pagehide", () => { if (sdirty) saveSettings.now(); });
 
 addEventListener("hashchange", () => me && route());
 api("GET", "/api/me").then(u => { me = u; showApp(); }).catch(showLogin);
-</script></body></html>
+</script>
+<script src="/admin-pro.js"></script></body></html>
