@@ -11,7 +11,7 @@ let lenis = null;
    مع prefers-reduced-motion مفيش Lenis والسكرول بيفضل native. */
 export function initSmooth() {
   if (reduce) return () => {};
-  lenis = new Lenis({ autoRaf: false, anchors: false });
+  lenis = new Lenis({ autoRaf: false, anchors: false, lerp: 0.09 });
   lenis.on('scroll', ScrollTrigger.update);
   const tick = t => lenis && lenis.raf(t * 1000);
   gsap.ticker.add(tick);
