@@ -2,7 +2,7 @@
 (()=>{
 const d=document,root=d.documentElement,get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 // [اسم، اللون المميز، الخلفية، لمعة، الجانب (rgb)، الدايرة]
-const S={sky:['#9ad8f5','#6e8ca8','#c8edf5','45,62,82','سماوي'],amber:['#f3c39d','#767a85','#e6d9d3','62,62,68','كهرماني'],lime:['#aee8b8','#71858f','#bfe0d6','52,64,72','ليموني'],lilac:['#d4c2f5','#7887a2','#d6d8ff','60,68,90','بنفسجي'],dark:['#c4d8f0','#282c31','#777c84','18,19,22','غامق']};
+const S={sky:['#9ad8f5','#6d8ba8','#9cc4de','69,86,105','سماوي'],amber:['#f3c39d','#767a85','#e6d9d3','62,62,68','كهرماني'],lime:['#aee6b8','#71858f','#bfe0d6','52,64,72','ليموني'],lilac:['#d4c2f5','#7887a2','#d6d8ff','60,68,90','بنفسجي'],dark:['#c0d3e8','#292d32','#6b6f73','19,20,24','غامق']};
 let cur=S[get('thamara_skin')]?get('thamara_skin'):'sky';
 function paint(k){cur=k;const[a,b,h,s]=S[k];root.dataset.skin=k;root.dataset.theme='dark';
  const v={'--sk-a':a,'--sk-b':b,'--sk-h':h,'--sk-s':s};for(const x in v)root.style.setProperty(x,v[x]);
@@ -47,7 +47,18 @@ html[data-skin] .nav .dot{margin-inline-start:auto;background:none;border:1px so
 .shell.mini :is(.wsc,.wsl,.me,.brandbox b,.brandbox small){display:none}
 .shell.mini .nav button{font-size:0;justify-content:center}.shell.mini .nav .dot{display:none}
 }
-[lang=en] body,[lang=en] h1,[lang=en] h2,[lang=en] button,[lang=en] input{font-family:Inter,'IBM Plex Sans Arabic',sans-serif}`;
+[lang=en] body,[lang=en] h1,[lang=en] h2,[lang=en] button,[lang=en] input{font-family:Inter,'IBM Plex Sans Arabic',sans-serif}
+/* شيل الكروت + خفة الموقع */
+html[data-skin] :is(.bento,.fx-rays){display:none!important}
+html[data-skin] .hero{grid-template-columns:minmax(0,1fr)}
+html[data-skin] body::before{inset:0;filter:none;animation:none;will-change:auto;opacity:.6;background:radial-gradient(ellipse 55% 75% at 8% 18%,transparent 45%,var(--sk-h) 66%,transparent 85%),radial-gradient(ellipse 45% 70% at 62% -6%,transparent 40%,var(--sk-h) 67%,transparent 90%),radial-gradient(ellipse 70% 40% at 88% 92%,transparent 45%,var(--sk-h) 68%,transparent 86%)}
+html[data-skin] *,html[data-skin] *::before,html[data-skin] *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-skin] :is(header.top .bar,.tabbar,.shopbar){background:rgba(var(--sk-s),.96)}
+/* القايمة: يمين في العربي وشمال في الإنجليزي */
+@media(min-width:1180px){html[data-skin][dir=rtl] .tabbar{right:12px;left:auto}html[data-skin][dir=ltr] .tabbar{left:12px;right:auto}}
+/* زرار اللغة والألوان تحت في الركن */
+html[data-skin] .skbar.float{left:auto;right:auto;inset-inline-end:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap}
+@media(max-width:1179px){html[data-skin] .skbar.float{bottom:calc(82px + env(safe-area-inset-bottom,0px))}}`;
 d.addEventListener('DOMContentLoaded',()=>{
  const el=(tag,cls,html)=>{const e=d.createElement(tag);e.className=cls||'';if(html)e.innerHTML=html;return e};
  const f=el('link');f.rel='stylesheet';f.href='https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap';
