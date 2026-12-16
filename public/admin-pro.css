@@ -171,3 +171,22 @@ input:focus,textarea:focus,select:focus{border-color:var(--blue);box-shadow:0 0 
   .side{margin:0;height:auto;top:auto;border-radius:20px 20px 0 0;border-bottom:0;background:var(--sidebg)}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- حركة إضافية ---------- */
+.side{animation:sideIn .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sideIn{from{opacity:0;transform:translateX(30px)}}
+.nav button{animation:navIn .5s cubic-bezier(.2,.8,.2,1) both}
+.nav button:nth-child(1){animation-delay:.08s}.nav button:nth-child(2){animation-delay:.13s}.nav button:nth-child(3){animation-delay:.18s}.nav button:nth-child(4){animation-delay:.23s}.nav button:nth-child(5){animation-delay:.28s}.nav button:nth-child(6){animation-delay:.33s}.nav button:nth-child(7){animation-delay:.38s}
+@keyframes navIn{from{opacity:0;transform:translateX(18px)}}
+.nav button .i{transition:transform .3s cubic-bezier(.2,1.6,.4,1)}
+.nav button:hover .i{transform:scale(1.18) rotate(-6deg)}
+.nav button:hover{translate:-3px 0}
+.tb h1{animation:rise .5s .1s both}
+.themebtn{transition:transform .35s cubic-bezier(.2,1.6,.4,1),border-color .2s}.themebtn:hover{transform:rotate(25deg) scale(1.1)}
+.stat .ic{transition:transform .35s cubic-bezier(.2,1.6,.4,1)}.stat:hover .ic{transform:scale(1.12) rotate(-6deg)}
+.badge{animation:fadein .4s both}@keyframes fadein{from{opacity:0;transform:scale(.8)}}
+.sv.saved{animation:pulseok .6s}@keyframes pulseok{40%{transform:scale(1.08)}}
+.toast.on{animation:toastPop .45s cubic-bezier(.2,1.4,.4,1)}@keyframes toastPop{from{scale:.85}}
+.panel.on .body>*{animation:rise .45s both;animation-delay:calc(var(--n,0)*40ms)}
+.dlg>div{animation:dlgIn .35s cubic-bezier(.2,1.4,.4,1)}@keyframes dlgIn{from{opacity:0;transform:scale(.9) translateY(14px)}}
+.lbox{animation:dlgIn .6s cubic-bezier(.2,1.2,.4,1)}
