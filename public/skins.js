@@ -49,11 +49,14 @@ html[data-skin] .nav .dot{margin-inline-start:auto;background:none;border:1px so
 }
 [lang=en] body,[lang=en] h1,[lang=en] h2,[lang=en] button,[lang=en] input{font-family:Inter,'IBM Plex Sans Arabic',sans-serif}
 /* شيل الكروت + خفة الموقع */
-html[data-skin] :is(.bento,.fx-rays){display:none!important}
+html[data-skin] .bento{display:none!important}
 html[data-skin] .hero{grid-template-columns:minmax(0,1fr)}
-html[data-skin] body::before{inset:0;filter:none;animation:none;will-change:auto;opacity:.6;background:radial-gradient(ellipse 55% 75% at 8% 18%,transparent 45%,var(--sk-h) 66%,transparent 85%),radial-gradient(ellipse 45% 70% at 62% -6%,transparent 40%,var(--sk-h) 67%,transparent 90%),radial-gradient(ellipse 70% 40% at 88% 92%,transparent 45%,var(--sk-h) 68%,transparent 86%)}
+html[data-skin] body::before{filter:none;will-change:transform;animation:skflow 24s ease-in-out infinite alternate;opacity:.65;background:radial-gradient(ellipse 55% 75% at 8% 18%,transparent 45%,var(--sk-h) 66%,transparent 85%),radial-gradient(ellipse 45% 70% at 62% -6%,transparent 40%,var(--sk-h) 67%,transparent 90%),radial-gradient(ellipse 70% 40% at 88% 92%,transparent 45%,var(--sk-h) 68%,transparent 86%)}
+/* تغبيش على الهيدر والقايمة بس، عشان يبقى خفيف */
 html[data-skin] *,html[data-skin] *::before,html[data-skin] *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html[data-skin] :is(header.top .bar,.tabbar,.shopbar){background:rgba(var(--sk-s),.96)}
+html[data-skin] :is(header.top .bar,.tabbar){background:rgba(var(--sk-s),.72);backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
+html[data-skin] .shopbar{background:rgba(var(--sk-s),.94)}
+@media(prefers-reduced-motion:reduce){html[data-skin] body::before{animation:none}}
 /* القايمة: يمين في العربي وشمال في الإنجليزي */
 @media(min-width:1180px){html[data-skin][dir=rtl] .tabbar{right:12px;left:auto}html[data-skin][dir=ltr] .tabbar{left:12px;right:auto}}
 /* زرار اللغة والألوان تحت في الركن */
