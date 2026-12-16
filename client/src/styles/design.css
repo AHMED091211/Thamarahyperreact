@@ -1,0 +1,195 @@
+/* ثمرة التوحيد: واجهة المتجر الجديدة
+   زجاج داكن + خلفية متحركة بألوان اللوجو (كحلي وزعفران) + حركة هادية على التفاعل.
+   بيتحمّل آخر ملف عشان يغلب الستايلات القديمة. */
+
+/* ---------- الألوان والخطوط ---------- */
+:root{
+  --bg:#eef2f8;--surf:#fff;--surf2:#e6ebf4;--ink:#0a1b44;--ink2:#3d4a6b;--muted:#68728d;
+  --line:rgba(10,27,68,.1);--line2:rgba(10,27,68,.2);
+  --glass:rgba(255,255,255,.72);--glass-line:rgba(10,27,68,.1);--glass-hi:rgba(255,255,255,.9);
+  --saffron:#ffb41f;--on-saffron:#1a1204;--mint:#10b98a;--coral:#ff5b4a;--sky:#3d8bff;
+  --accent:#9a5b00;--accent-soft:rgba(255,180,31,.2);
+  --shadow:0 1px 2px rgba(10,27,68,.06);--shadow-lg:0 24px 60px -28px rgba(10,27,68,.5);
+  --ph:#e3e9f3;--shade:rgba(10,27,68,.55);
+  --disp:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif;
+  --body:'IBM Plex Sans Arabic','Readex Pro',Tahoma,sans-serif;
+  --r:18px;
+  --blob1:rgba(255,180,31,.35);--blob2:rgba(61,139,255,.25);--blob3:rgba(16,185,138,.18);
+}
+[data-theme=dark]{
+  --bg:#050a17;--surf:#0e1830;--surf2:#17234a;--ink:#f1f4fb;--ink2:#b9c2d8;--muted:#8792b0;
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+  --glass:rgba(16,27,56,.55);--glass-line:rgba(255,255,255,.09);--glass-hi:rgba(255,255,255,.07);
+  --accent:#ffc247;--accent-soft:rgba(255,194,71,.15);--shadow:none;--ph:#15204a;
+  --blob1:rgba(255,170,20,.34);--blob2:rgba(40,100,255,.34);--blob3:rgba(16,185,138,.2);
+}
+body{background:var(--bg);font-size:16px;line-height:1.7;-webkit-font-smoothing:antialiased;position:relative}
+h1,h2,h3,h4{letter-spacing:0}
+
+/* خلفية الأورورا: كتل ضوء بتتحرك ببطء ورا الصفحة */
+body::before,body::after{content:"";position:fixed;z-index:-1;pointer-events:none;border-radius:50%;filter:blur(90px);will-change:transform}
+body::before{width:min(620px,80vw);height:min(620px,80vw);top:-14vh;inset-inline-end:-8vw;background:radial-gradient(circle,var(--blob1),transparent 68%);animation:drift1 26s ease-in-out infinite alternate}
+body::after{width:min(720px,90vw);height:min(720px,90vw);bottom:-24vh;inset-inline-start:-14vw;background:radial-gradient(circle,var(--blob2),transparent 66%),radial-gradient(circle at 70% 30%,var(--blob3),transparent 60%);animation:drift2 32s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(-14vw,18vh) scale(1.2)}}
+@keyframes drift2{to{transform:translate(16vw,-14vh) scale(1.15)}}
+
+/* كل سطح زجاجي: ضوء بيتبع الماوس (--mx/--my من spotlight.js) */
+.tile,.perk,.shopbar,.pcard,.dept,.ticker,.empty{position:relative}
+.pcard,.tile,.perk,.dept{--mx:50%;--my:0%}
+.pcard::after,.tile::after,.perk::after,.dept::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,200,80,.16),transparent 62%)}
+.pcard:hover::after,.tile:hover::after,.perk:hover::after,.dept:hover::after{opacity:1}
+
+/* ---------- الهيدر: شريط زجاجي عايم ---------- */
+header.top{background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding-top:10px}
+header.top .bar{max-width:1180px;width:calc(100% - 24px);margin:0 auto;padding:9px 14px;border:1px solid var(--glass-line);border-radius:20px;background:var(--glass);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:inset 0 1px 0 var(--glass-hi)}
+header.top.scrolled .bar{box-shadow:inset 0 1px 0 var(--glass-hi),0 18px 40px -22px rgba(0,0,0,.7)}
+.brand .lg{box-shadow:0 0 0 2px var(--saffron),0 0 22px rgba(255,180,31,.45)}
+.brand b{font-weight:700;font-size:1.3rem}
+.brand small{color:var(--saffron);letter-spacing:.3em}
+.search input{border-radius:14px;background:rgba(127,140,180,.12);border:1px solid transparent;padding-block:11px}
+.search input:hover{border-color:var(--line2)}
+.search input:focus{background:rgba(127,140,180,.16);border-color:var(--saffron);box-shadow:0 0 0 4px var(--accent-soft)}
+.ib{border-radius:14px;background:rgba(127,140,180,.12);border-color:transparent}
+.ib:hover{border-color:var(--saffron);color:var(--saffron);background:rgba(127,140,180,.12)}
+.inst{border-radius:14px;animation:none}
+#adm{background:rgba(5,10,23,.9);color:#fff;border-bottom:1px solid var(--line)}
+#adm span{color:#fff}
+#adm button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff;border-radius:10px}
+#adm button:hover{border-color:var(--saffron);color:var(--saffron)}
+
+/* ---------- الهيرو ---------- */
+.hero{gap:12px}
+.slide{border-radius:26px;border:1px solid rgba(255,255,255,.14);min-height:390px;box-shadow:0 30px 70px -40px rgba(0,0,0,.8);padding:42px 46px;background:linear-gradient(135deg,var(--t1),var(--t2));color:var(--tx);overflow:hidden}
+.slide::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(520px 320px at 88% 0%,rgba(255,255,255,.3),transparent 70%),radial-gradient(420px 300px at 0% 100%,rgba(0,0,0,.28),transparent 70%)}
+.slide::after{opacity:.1}
+.tone-saffron{--t1:#ffc233;--t2:#ff8a1f;--tx:#1a1204}
+.tone-mint{--t1:#14c595;--t2:#07786a;--tx:#fff}
+.tone-coral{--t1:#ff6a55;--t2:#c42b5b;--tx:#fff}
+.tone-ink{--t1:#1d4fb0;--t2:#071638;--tx:#fff}
+.tone-sky{--t1:#4a95ff;--t2:#2a4fd0;--tx:#fff}
+.s-txt{max-width:520px}
+.slide h2,.s-txt h2{font-family:var(--disp);font-weight:700;font-size:clamp(2.3rem,4.4vw,3.9rem);line-height:1.2}
+.s-txt p{font-size:1.08rem;font-weight:500;opacity:.92!important}
+.fx-rays{opacity:.55}
+/* الزرار: ألوان صريحة (StarBorder كان بيغلب) */
+.cta,.cta.star-border{border-radius:14px;padding:13px 26px;font-weight:700;background:#fff;color:#0a1b44;--star-border-surface:#fff;--star-border-text:#0a1b44;box-shadow:0 10px 24px -12px rgba(0,0,0,.55);transition:transform .2s,box-shadow .2s}
+.cta:hover{transform:translateY(-2px)}
+.tone-saffron .cta,.tone-saffron .cta.star-border{background:#0a1b44;color:#fff;--star-border-surface:#0a1b44;--star-border-text:#fff}
+.sticker{background:#fff;color:#0a1b44;border-radius:0;font-weight:700}
+.segs button{height:4px;background:var(--line2)}
+.segs button i{background:var(--saffron)}
+.s-art .logo-art{box-shadow:0 0 0 4px rgba(255,255,255,.85),0 26px 50px -14px rgba(0,0,0,.55)}
+
+/* ---------- مربعات الأرقام ---------- */
+.bento{gap:10px}
+.tile,.perk,.shopbar{background:var(--glass);border:1px solid var(--glass-line);box-shadow:inset 0 1px 0 var(--glass-hi);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5)}
+.tile{border-radius:var(--r);padding:16px 18px;transition:translate .25s,border-color .25s}
+.tile:hover{translate:0 -3px;border-color:rgba(255,180,31,.55)}
+.tile .i{color:var(--saffron)}
+.tile b{font:700 2rem/1.15 var(--disp)}
+.tile.wide{background:linear-gradient(135deg,#ffc233,#ff8a1f);border-color:transparent;color:#1a1204}
+.tile.wide .i,.tile.wide small{color:#1a1204}
+.tile.wide small{font-weight:600}
+
+/* ---------- الشريط المتحرك ---------- */
+.ticker{margin:18px 0 4px;border:1px solid var(--glass-line);border-radius:16px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:11px 0}
+.tk span{color:var(--ink);font-family:var(--disp);font-weight:600;font-size:1.02rem}
+.tk .i{color:var(--saffron)}
+
+/* ---------- عناوين الأقسام ---------- */
+.sh h2{font-family:var(--disp);font-weight:700;font-size:1.7rem;line-height:1.25}
+.sh h2 .i{box-sizing:content-box;width:1em;height:1em;padding:9px;border-radius:14px;background:linear-gradient(135deg,#ffc233,#ff8a1f);color:#1a1204;box-shadow:0 10px 22px -10px rgba(255,160,20,.75)}
+
+/* ---------- الأقسام ---------- */
+.depts{gap:10px}
+.dept{border:1px solid rgba(255,255,255,.14);border-radius:var(--r);min-height:132px;background:linear-gradient(140deg,var(--t1),var(--t2));color:var(--tx);transition:translate .25s,box-shadow .25s}
+.dept:hover{transform:none;translate:0 -4px;box-shadow:0 22px 34px -22px var(--t2)}
+.dept:nth-child(7n+1){grid-column:span 2}
+.dept .ic{border-radius:12px;backdrop-filter:blur(6px)}
+.dept b{font-weight:700;font-size:1.12rem}
+.tone-saffron.dept{--t1:#ffc233;--t2:#ff8a1f}
+
+/* ---------- كارت المنتج ---------- */
+.grid{gap:14px}
+.pcard{background:var(--glass);border:1px solid var(--glass-line);border-radius:var(--r);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);box-shadow:inset 0 1px 0 var(--glass-hi);transition:translate .28s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s}
+.pcard:hover{translate:0 -6px;border-color:rgba(255,180,31,.6);box-shadow:inset 0 1px 0 var(--glass-hi),0 26px 40px -26px rgba(0,0,0,.8),0 0 0 1px rgba(255,180,31,.15)}
+.pimg{border-radius:13px;margin:8px 8px 0;background:var(--ph)}
+.pinfo small{color:var(--saffron);font-weight:600}
+.pinfo h3{font-weight:600;font-size:.97rem}
+.fav{border-radius:11px;background:rgba(10,20,45,.5);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);color:#fff;top:14px}
+.fav.on{color:var(--coral)}
+.off{border-radius:8px;transform:none;font-weight:700;font-size:.88rem;padding:0 9px;background:var(--coral);box-shadow:0 8px 16px -8px rgba(255,91,74,.8)}
+.ptag{border-radius:0;background:var(--saffron);color:#1a1204;padding:2px 12px 2px 16px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}
+.ptag b{font-family:var(--disp);font-weight:700;font-size:1.3rem}
+.ptag.big b{font-size:1.9rem}
+.plus,.step{border-radius:12px}
+.plus{background:var(--saffron);color:#1a1204}
+.plus:hover{background:#ffc94d;color:#1a1204;transform:scale(1.08)}
+.step{background:var(--saffron);color:#1a1204}
+
+/* ---------- الفلاتر ---------- */
+.shopbar{border-radius:var(--r);padding:8px}
+.chip{border-radius:12px;padding:7px 15px;background:rgba(127,140,180,.12);border-color:transparent;color:var(--ink2)}
+.chip:hover{border-color:var(--saffron)}
+.chip[aria-pressed=true]{background:var(--saffron);color:#1a1204;border-color:var(--saffron);transform:none;box-shadow:0 8px 18px -10px rgba(255,160,20,.9)}
+.sort{border-radius:12px}
+.empty{border-radius:var(--r);background:var(--glass);border-color:var(--glass-line)}
+
+/* ---------- المميزات ---------- */
+.perk{border-radius:var(--r);padding:16px 18px}
+.perk .ic{border-radius:13px;background:var(--accent-soft);color:var(--saffron)}
+
+/* ---------- الفوتر ---------- */
+footer{margin-top:56px;background:var(--glass);border-top:1px solid var(--glass-line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:44px 0 22px}
+footer .fb b{font-weight:700;font-size:1.4rem}
+footer h4{font-weight:700;color:var(--saffron)}
+footer .soc a{border-color:var(--line2)}
+
+/* ---------- شريط التنقل ---------- */
+.tabbar{background:var(--glass);border:1px solid var(--glass-line);border-radius:22px;backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);box-shadow:inset 0 1px 0 var(--glass-hi),0 20px 44px -18px rgba(0,0,0,.85)}
+.tabbar .pill{background:var(--saffron);border-radius:16px;box-shadow:0 8px 20px -8px rgba(255,160,20,.9)}
+.tab{border-radius:16px}
+.tab[aria-current=true]{color:#1a1204}
+@media(min-width:1180px){
+  .tabbar{border-radius:22px}
+  .tabbar .tab[aria-current=true]{background:var(--saffron);color:#1a1204}
+}
+
+/* ---------- الشيتات والسلة ---------- */
+.sheet{border-radius:26px 26px 0 0}
+#splash{background:radial-gradient(600px 400px at 50% 40%,#10306a,#050a17)}
+#splash b{font-weight:700}
+
+/* ---------- موبايل ---------- */
+@media(max-width:700px){
+  .slide{padding:26px 22px;min-height:340px;border-radius:22px}
+  .slide h2,.s-txt h2{font-size:clamp(2.1rem,10vw,2.9rem)}
+  .sh h2{font-size:1.4rem}
+  .dept:nth-child(7n+1){grid-column:auto}
+  .s-art{opacity:.3}
+  header.top .bar{width:calc(100% - 16px);padding:8px 10px}
+}
+@media(prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+
+/* ---------- شريط الأقسام: أزرار قابلة للضغط ---------- */
+.tk{gap:10px}
+.tk-i{flex:none;display:flex;align-items:center;gap:9px;padding:7px 18px 7px 14px;border-radius:999px;border:1px solid var(--glass-line);background:rgba(127,140,180,.1);color:var(--ink);font:600 1rem var(--disp);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s,box-shadow .2s}
+.tk-i .i{color:var(--saffron);transition:color .2s,transform .35s cubic-bezier(.2,1.6,.4,1)}
+.tk-i:hover,.tk-i:focus-visible{background:var(--saffron);color:#1a1204;border-color:var(--saffron);transform:translateY(-2px);box-shadow:0 10px 20px -10px rgba(255,160,20,.9)}
+.tk-i:hover .i,.tk-i:focus-visible .i{color:#1a1204;transform:scale(1.2) rotate(-8deg)}
+.tk-i:active{transform:scale(.96)}
+.ticker .tk span{all:unset}
+
+/* ---------- لوحة التحكم المفتوحة جوه الموقع: زرار الرجوع صغير فوق اليمين ---------- */
+#cp{background:radial-gradient(520px 360px at 8% 0,rgba(255,170,20,.16),transparent 70%),radial-gradient(640px 460px at 100% 100%,rgba(40,100,255,.2),transparent 70%),var(--bg)}
+#cp.on{animation:cpIn .45s cubic-bezier(.2,.8,.2,1)}
+#cp.on iframe{animation:cpFrame .6s .12s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cpIn{from{opacity:0;clip-path:circle(8% at 96% 3%)}to{opacity:1;clip-path:circle(150% at 96% 3%)}}
+@keyframes cpFrame{from{opacity:0;transform:translateY(18px) scale(.985)}}
+#cp .cl{width:auto;height:auto;align-self:flex-start;margin:8px 14px 2px;flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 12px 4px 10px;border:1px solid var(--glass-line);border-radius:999px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:var(--ink);font:600 .76rem/1.5 var(--body);cursor:pointer;animation:clIn .5s .25s cubic-bezier(.2,1.4,.4,1) both;transition:background .2s,color .2s,border-color .2s,transform .2s}
+#cp .cl::before{content:"";width:13px;height:13px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M11 6l-6 6 6 6'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .25s}
+#cp .cl:hover{background:var(--saffron);color:#1a1204;border-color:var(--saffron);transform:translateY(-1px)}
+#cp .cl:hover::before{transform:translateX(3px)}
+#cp .cl:active{transform:scale(.95)}
+@keyframes clIn{from{opacity:0;transform:translateY(-14px) scale(.8)}}
+@media(prefers-reduced-motion:reduce){#cp.on,#cp.on iframe,#cp .cl{animation:none}}
