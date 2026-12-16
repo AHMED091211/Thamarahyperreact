@@ -70,8 +70,8 @@ export function Hero({ ready }) {
 
   // تشغيل تلقائي كل 5.5 ثانية (بيقف مع الهوفر وprefers-reduced-motion)
   useEffect(() => {
-    if (n < 2 || reduce || paused) return;
-    const t = setTimeout(() => goTo(i + 1), 5500);
+    if (n < 2 || paused) return;
+    const t = setTimeout(() => window.__heroStop || goTo(i + 1), 5500);
     return () => clearTimeout(t);
   }, [i, paused, n, goTo]);
 
