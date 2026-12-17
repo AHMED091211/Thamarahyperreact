@@ -1,5 +1,3 @@
-/* حركة لوحة التحكم: ظهور متدرّج، عدّاد للأرقام، وضوء بيتبع الماوس.
-   بيشتغل بملاحظة الـ DOM، فمش بيغيّر أي منطق في admin.html أو admin-pro.js. */
 (() => {
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const RISE = '.stat,.box,.pc,.ord,.db>*,.kpi,.brow,.urow';
@@ -44,11 +42,9 @@
     if (!queued && pending.size) { queued = true; requestAnimationFrame(flush); }
   }).observe(document.body, { childList: true, subtree: true });
 
-  // لما تفتح تبويب مخفي (تبديل الصفحات)، نشغّل الظهور عليه
   new MutationObserver(ms => ms.forEach(m => { if (m.attributeName === 'hidden' && !m.target.hidden) { m.target.querySelectorAll(RISE).forEach(e => { seen.delete(e); e.classList.remove('rise'); }); void m.target.offsetWidth; pending.add(m.target); if (!queued) { queued = true; requestAnimationFrame(flush); } } }))
     .observe(document.body, { attributes: true, attributeFilter: ['hidden'], subtree: true });
 
-  // ضوء الماوس
   if (!reduce && matchMedia('(hover:hover)').matches) {
     let raf = 0, last;
     addEventListener('pointermove', e => {
