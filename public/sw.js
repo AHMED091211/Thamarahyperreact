@@ -1,4 +1,4 @@
-const V = 'thamara-v20', SHELL = ['/', '/offline.html', '/icons.svg?v=5', '/logo.webp?v=4', '/favicon.png?v=4', '/icon-192.png'];
+const V = 'thamara-v21', SHELL = ['/', '/offline.html', '/icons.svg?v=5', '/logo.webp?v=4', '/favicon.png?v=4', '/icon-192.png'];
 const NET_ONLY = /^\/(api\/(admin|me|login|logout|orders|coupon|track)|admin)/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
