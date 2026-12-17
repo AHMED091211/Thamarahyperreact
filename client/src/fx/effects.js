@@ -1,6 +1,5 @@
 import { reduce } from '../lib/util';
 
-/* ريبل على كل الأزرار (زي الموقع القديم). بنتجاهل زر Star Border لأن الشعاع بدل الريبل. */
 export function installRipple() {
   const onDown = e => {
     const b = e.target.closest('button, .cta, .btn');
@@ -31,7 +30,6 @@ export function burst(x, y, n = 120) {
   })();
 }
 
-/* المنتج بيطير للسلة */
 export function flyTo(from, p) {
   const target = document.querySelector('#tabCart .i');
   if (reduce || !from || !target) return;
