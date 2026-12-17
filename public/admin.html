@@ -713,4 +713,4 @@ window.addEventListener("pagehide", () => { if (sdirty) saveSettings.now(); });
 addEventListener("hashchange", () => me && route());
 api("GET", "/api/me").then(u => { me = u; showApp(); }).catch(showLogin);
 </script>
-<script src="/admin-pro.js"></script><script src="/admin-fx.js" defer></script></body></html>
+<script src="/admin-pro.js"></script><script src="/admin-fx.js" defer></script><script src="/admin-notify.js" defer></script></body></html>
