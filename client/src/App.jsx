@@ -3,7 +3,7 @@ import { StoreProvider, useStore } from './lib/store';
 import { Sprite, Ico } from './components/Ico';
 import { AdminBar, Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { Ticker, Rails, Shop, Perks, Footer } from './components/Sections';
+import { Rails, Shop, Perks, Footer } from './components/Sections';
 import { LiveOrder } from './components/LiveOrder';
 import { TabBar } from './components/TabBar';
 import { ProductSheet, OrdersSheet, IosSheet } from './components/Sheets';
@@ -60,7 +60,6 @@ function Shell() {
       <Header />
       <main className="wrap">
         <Hero ready={splash === 'gone'} />
-        <Ticker />
         <Rails />
         <Shop />
         <Perks />
