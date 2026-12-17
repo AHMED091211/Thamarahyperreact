@@ -131,7 +131,7 @@ input[type=number]{-moz-appearance:textfield}input::-webkit-outer-spin-button,in
 .ord .ft{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .ord .tot{font-weight:800;font-size:1.4rem;color:var(--gold2)}
 .ord select{width:auto;min-width:140px;padding:6px 12px;font-weight:600}
-.st-new{color:var(--gold2)}.st-confirmed{color:var(--blue)}.st-delivered{color:var(--green)}.st-cancelled{color:var(--red)}
+.st-new{color:var(--gold2)}.st-confirmed,.st-preparing,.st-onway{color:var(--blue)}.st-delivered{color:var(--green)}.st-cancelled{color:var(--red)}
 .urow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}.urow:first-of-type{border:0}.urow .m{flex:1}
 .crow{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line2)}.crow:first-child{border:0}
 .crow .ci{width:64px;text-align:center;font-size:1.4rem;padding:6px}.crow .cn{flex:1;min-width:0}
@@ -383,7 +383,7 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => Number(n).toLocaleString("ar-EG") + " ج.م";
 const ico = n => `<svg class="i"><use href="#i-${n}"/></svg>`;
-const STATUS = { new: "جديد", confirmed: "تم التأكيد", delivered: "تم التسليم", cancelled: "ملغي" };
+const STATUS = { new: "جديد", confirmed: "تم التأكيد", preparing: "بيتجهز", onway: "في الطريق", delivered: "تم التسليم", cancelled: "ملغي" };
 const TITLES = { dash: "نظرة عامة", products: "المنتجات", categories: "الأقسام", banners: "البانرات", coupons: "كوبونات الخصم", orders: "الطلبات", users: "الأدمن", settings: "الإعدادات" };
 let me = null, view = "dash", products = [], catList = [], orders = [], ofilter = "all", newPrev = null, timer;
 
@@ -566,6 +566,7 @@ function renderOrders() {
     ${pay}
     <div class="ft"><span class="tot">${money(o.total)}</span><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
     <select data-st="${o.id}" aria-label="حالة الطلب">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}" ${o.status === k ? "selected" : ""}>${v}</option>`).join("")}</select>
+    <button class="btn s" data-drv="${o.id}">رابط المندوب</button>
     <a class="btn s" target="_blank" rel="noopener" href="https://wa.me/${ph}">${ico("whatsapp")}واتساب</a>${me.role === "owner" ? `<button class="btn d s" data-od="${o.id}" aria-label="مسح الطلب">${ico("trash")}</button>` : ""}</div></div></article>`;
   }).join("") : `<div class="empty">${ico("bag")}<p>${orders.length ? "مفيش طلبات بالشكل ده." : "لسه مفيش طلبات. أول ما زبون يطلب هتلاقيه هنا."}</p></div>`;
 }
@@ -578,6 +579,8 @@ $("#olist").onchange = async e => {
   catch (er) { o.status = prev; renderOrders(); status("error", "ماتحفظش. جرّب تاني."); }
 };
 $("#olist").onclick = async e => {
+  const dv = e.target.closest("[data-drv]");
+  if (dv) { const u = location.origin + (await api("GET", "/api/admin/orders/" + dv.dataset.drv + "/driver-link")).path; try { await navigator.clipboard.writeText(u); dv.textContent = "اتنسخ، ابعته للمندوب"; } catch (er) { prompt("انسخ الرابط", u); } return; }
   const pr = e.target.closest("[data-proof]"), py = e.target.closest("[data-pay]"), wd = e.target.closest("[data-wd]"), b = e.target.closest("[data-od]");
   if (pr) { const l = document.createElement("div"); l.className = "lightbox"; l.innerHTML = `<img src="/api/admin/proof/${pr.dataset.proof}" alt="إثبات الدفع">`; l.onclick = () => l.remove(); document.body.append(l); return; }
   if (py) {
