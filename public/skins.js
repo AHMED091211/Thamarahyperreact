@@ -1,7 +1,6 @@
-/* ثيمات الألوان + زرار اللغة + القايمة الجانبية */
 (()=>{
 const d=document,root=d.documentElement,get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-// [اسم، اللون المميز، الخلفية، لمعة، الجانب (rgb)، الدايرة]
+
 const S={sky:['#9ad8f5','#6d8ba8','#9cc4de','69,86,105','سماوي'],amber:['#f3c39d','#767a85','#e6d9d3','62,62,68','كهرماني'],lime:['#aee6b8','#71858f','#bfe0d6','52,64,72','ليموني'],lilac:['#d4c2f5','#7887a2','#d6d8ff','60,68,90','بنفسجي'],dark:['#c0d3e8','#292d32','#6b6f73','19,20,24','غامق']};
 let cur=S[get('thamara_skin')]?get('thamara_skin'):'sky';
 function paint(k){cur=k;const[a,b,h,s]=S[k];root.dataset.skin=k;root.dataset.theme='dark';
@@ -48,18 +47,18 @@ html[data-skin] .nav .dot{margin-inline-start:auto;background:none;border:1px so
 .shell.mini .nav button{font-size:0;justify-content:center}.shell.mini .nav .dot{display:none}
 }
 [lang=en] body,[lang=en] h1,[lang=en] h2,[lang=en] button,[lang=en] input{font-family:Inter,'IBM Plex Sans Arabic',sans-serif}
-/* شيل الكروت + خفة الموقع */
+
 html[data-skin] .bento{display:none!important}
 html[data-skin] .hero{grid-template-columns:minmax(0,1fr)}
 html[data-skin] body::before{filter:none;will-change:transform;animation:skflow 24s ease-in-out infinite alternate;opacity:.65;background:radial-gradient(ellipse 55% 75% at 8% 18%,transparent 45%,var(--sk-h) 66%,transparent 85%),radial-gradient(ellipse 45% 70% at 62% -6%,transparent 40%,var(--sk-h) 67%,transparent 90%),radial-gradient(ellipse 70% 40% at 88% 92%,transparent 45%,var(--sk-h) 68%,transparent 86%)}
-/* تغبيش على الهيدر والقايمة بس، عشان يبقى خفيف */
+
 html[data-skin] *,html[data-skin] *::before,html[data-skin] *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[data-skin] :is(header.top .bar,.tabbar){background:rgba(var(--sk-s),.72);backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important}
 html[data-skin] .shopbar{background:rgba(var(--sk-s),.94)}
 @media(prefers-reduced-motion:reduce){html[data-skin] body::before{animation:none}}
-/* القايمة: يمين في العربي وشمال في الإنجليزي */
+
 @media(min-width:1180px){html[data-skin][dir=rtl] .tabbar{right:12px;left:auto}html[data-skin][dir=ltr] .tabbar{left:12px;right:auto}}
-/* زرار اللغة والألوان تحت في الركن */
+
 html[data-skin] .skbar.float{left:auto;right:auto;inset-inline-end:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));flex-wrap:nowrap}
 @media(max-width:1179px){html[data-skin] .skbar.float{bottom:calc(82px + env(safe-area-inset-bottom,0px))}}`;
 d.addEventListener('DOMContentLoaded',()=>{
@@ -81,14 +80,13 @@ d.addEventListener('DOMContentLoaded',()=>{
   const m=el('button','wsm','طي القايمة'),sh=d.querySelector('.shell');
   const mini=v=>{sh.classList.toggle('mini',v);m.textContent=v?'‹›':'طي القايمة'};
   m.onclick=()=>{const v=!sh.classList.contains('mini');mini(v);set('thamara_mini',v?1:'')};side.append(el('div','wsa','<b>● المتجر شغال</b><small>بيستقبل طلبات أونلاين</small>'),m);mini(!!get('thamara_mini'))}
- // عناوين القايمة كـ tooltip وهي مطوية
+
  d.querySelector('.nav')?.addEventListener('pointerover',e=>{const b=e.target.closest('button');if(b)b.title=b.textContent.trim()});
  paint(cur);
 });
 addEventListener('storage',e=>{if(e.key==='thamara_skin'&&S[e.newValue])paint(e.newValue)});
 })();
 
-/* إضافات: ترتيب وزجاج، سحب الشريط، التحكم في البانرات، صوت الأدمن */
 (()=>{const d=document,$=s=>d.querySelector(s),j=u=>fetch(u,{cache:'no-store'}).then(r=>r.json());
 d.addEventListener('DOMContentLoaded',()=>{
  const st=d.createElement('style');st.textContent=`
@@ -101,7 +99,7 @@ html[data-skin] :is(header.top .bar,.shopbar){backdrop-filter:blur(14px) saturat
 .bctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:12px 0;padding:14px;border:1px solid var(--line2);border-radius:14px}.bctl select{width:auto}`;d.head.append(st);
  const root=$('#root');
  if(root){
-  /* سحب شريط الأقسام لما الجهاز قافل الحركة (الأنيميشن مش شغالة) */
+
   d.addEventListener('pointerdown',e=>{const tk=e.target.closest('#tk');if(!tk||e.pointerType!=='mouse'||e.button||tk.getAnimations().length)return;
    const box=tk.parentElement;box.style.overflow='hidden';let x=e.clientX,moved=0;
    const mv=v=>{box.scrollLeft-=v.clientX-x;moved+=Math.abs(v.clientX-x);x=v.clientX};
@@ -113,10 +111,10 @@ html[data-skin] :is(header.top .bar,.shopbar){backdrop-filter:blur(14px) saturat
     if(pin>=0&&s[pin]){s[pin].click();clearInterval(t)}else if(pin<0){if(was&&!window.__heroStop&&s.length)s[([...s].findIndex(b=>b.classList.contains('on'))+1)%s.length].click();clearInterval(t)}else if(++n>40)clearInterval(t)},250)}catch(e){}};
   apply();addEventListener('storage',e=>{if(e.key==='thamara_hero_v')apply()});
   return}
- /* صفحة الأدمن: صوت الكليك */
+
  let ac;d.addEventListener('click',e=>{if(!e.target.closest('button,a,select,.btn,[role=switch]'))return;try{if(localStorage.getItem('thamara_mute')==='1')return;ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(900,t);o.frequency.exponentialRampToValueAtTime(500,t+.05);g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.05)}catch(x){}},true);
- /* التحكم في حركة البانرات */
+
  const list=$('#blist');if(!list)return;
  const box=d.createElement('div');box.className='bctl';box.innerHTML='<b>حركة البانرات</b><select id="bauto"><option value="1">تتحرك لوحدها</option><option value="0">واقفة</option></select><b>البانر الظاهر</b><select id="bpin"></select><small id="bctlm"></small>';list.before(box);
  const fill=async()=>{try{const [c,l]=await Promise.all([j('/api/config'),j('/api/banners')]);$('#bauto').value=c.banner_auto==='0'?'0':'1';
