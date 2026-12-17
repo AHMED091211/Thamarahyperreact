@@ -48,7 +48,7 @@ export function Header() {
   return (
     <header className={'top' + (scrolled ? ' scrolled' : '')} id="top">
       <div className="bar">
-        <a className="brand" href="#" id="home" aria-label="هايبر ثمرة التوحيد" onClick={e => { e.preventDefault(); scrollToTop(); }}>
+        <a className="brand" href="/" id="home" aria-label="هايبر ثمرة التوحيد" onClick={e => { e.preventDefault(); scrollToTop(); }}>
           <span className="lg" aria-hidden="true" /><span><b>ثمرة التوحيد</b><small>HYPER</small></span>
         </a>
         <button className="inst" id="install" hidden={!installable} onClick={doInstall}><Ico n="download" />ثبّت التطبيق</button>
