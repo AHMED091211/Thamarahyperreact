@@ -60,7 +60,7 @@ export default function LiveMap({ d, phone }) {
     info = <p><span>المندوب على بعد</span> <b translate="no">{km.toFixed(1)} km · ~{Math.max(1, Math.round(km * 3))} min</b></p>;
   }
   return (
-    <div className="lmap">
+    <div className="lmap" onTouchStart={e => e.stopPropagation()} onPointerDown={e => e.stopPropagation()}>
       {info}
       <div ref={box} className="lmap-box" translate="no" data-lenis-prevent hidden={fail || (!drv && !dest)} />
       {fail ? <p>الخريطة مش شغالة على الجهاز ده.</p> : null}
