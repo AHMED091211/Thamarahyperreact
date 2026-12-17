@@ -7,7 +7,7 @@ import { Ticker, Depts, Rails, Shop, Perks, Footer } from './components/Sections
 import { TabBar } from './components/TabBar';
 import { ProductSheet, OrdersSheet, IosSheet } from './components/Sheets';
 import { CartDrawer } from './components/Cart';
-import { initSmooth, lockScroll, watchLayout } from './fx/smooth';
+import { initSmooth, lockScroll, refreshLater } from './fx/smooth';
 import { installSound } from './fx/sound';
 import { installRipple } from './fx/effects';
 import { installSpotlight } from './fx/spotlight';
@@ -27,7 +27,6 @@ function Splash({ out }) {
 function Shell() {
   const { openEl, closeAll, toastState, cp, closeCP } = useStore();
 
-  // الشاشة الافتتاحية: مرة واحدة في الجلسة
   const [splash, setSplash] = useState(() => {
     if (reduce) return 'gone';
     let seen = false;
@@ -40,13 +39,12 @@ function Shell() {
     return () => clearTimeout(t);
   }, [splash]);
 
-  useEffect(() => initSmooth(), []);       // Lenis + ربطه بـ gsap.ticker
+  useEffect(() => initSmooth(), []);
   useEffect(() => installRipple(), []);
   useEffect(() => installSound(), []);
   useEffect(() => installSpotlight(), []);
-  useEffect(() => watchLayout(), []);      // ScrollTrigger.refresh لما الارتفاع يتغيّر
+  useEffect(() => { document.fonts && document.fonts.ready.then(refreshLater); }, []);
 
-  // فتح أي شيت بيقفل سكرول الصفحة (ومعاه Lenis)
   useEffect(() => { document.body.style.overflow = openEl ? 'hidden' : ''; lockScroll(!!openEl); }, [openEl]);
 
   return (
