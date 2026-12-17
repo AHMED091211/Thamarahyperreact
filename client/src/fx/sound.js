@@ -1,4 +1,3 @@
-/* صوت الكليك متولّد بـ WebAudio (من غير ملفات). */
 let ctx;
 export let muted = false;
 try { muted = localStorage.getItem('thamara_mute') === '1'; } catch (e) {}
