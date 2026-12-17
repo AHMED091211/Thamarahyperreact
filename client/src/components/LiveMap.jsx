@@ -1,9 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import maplibregl from 'maplibre-gl';
-import 'maplibre-gl/dist/maplibre-gl.css';
-import rtl from '@mapbox/mapbox-gl-rtl-text/mapbox-gl-rtl-text.min.js?url';
+import maplibregl, { STYLE, road } from '../lib/map';
 
-maplibregl.setRTLTextPlugin(rtl, true)?.catch?.(() => {});
 const marker = (e, c) => { const el = document.createElement('div'); el.className = 'm3 ' + c; el.innerHTML = `<b>${e}</b>`; return new maplibregl.Marker({ element: el, anchor: 'bottom' }); };
 const line = pts => ({ type: 'Feature', geometry: { type: 'LineString', coordinates: pts } });
 
@@ -19,11 +16,11 @@ export default function LiveMap({ d, phone }) {
     if ((!drv && !dest) || map.current || fail) return;
     const [lat, lng] = drv || dest;
     try {
-      const m = new maplibregl.Map({ container: box.current, style: 'https://tiles.openfreemap.org/styles/liberty', center: [lng, lat], zoom: 16, pitch: 60, bearing: -20, antialias: true });
-      m.addControl(new maplibregl.NavigationControl({ visualizePitch: true }));
+      const m = new maplibregl.Map({ container: box.current, style: STYLE, center: [lng, lat], zoom: 16, dragRotate: false, pitchWithRotate: false });
+      m.addControl(new maplibregl.NavigationControl({ showCompass: false }));
       m.on('load', () => {
         m.addSource('way', { type: 'geojson', data: line([]) });
-        m.addLayer({ id: 'way', type: 'line', source: 'way', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff8a1f', 'line-width': 5, 'line-dasharray': [0.5, 2] } });
+        m.addLayer({ id: 'way', type: 'line', source: 'way', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff8a1f', 'line-width': 5 } });
         setReady(true);
       });
       map.current = m;
@@ -41,11 +38,12 @@ export default function LiveMap({ d, phone }) {
     });
     const pts = [drv, dest].filter(Boolean).map(p => [p[1], p[0]]);
     m.getSource('way').setData(line(pts.length > 1 ? pts : []));
+    if (drv && dest) road(drv, dest).then(r => r && map.current === m && m.getSource('way').setData(line(r.geometry.coordinates)));
     const key = !!drv + '|' + !!dest;
     if (fitted.current !== key) {
       fitted.current = key;
       const bounds = pts.reduce((x, p) => x.extend(p), new maplibregl.LngLatBounds(pts[0], pts[0]));
-      m.fitBounds(bounds, { padding: 60, maxZoom: 16.5, pitch: 60, bearing: -20, duration: 1600 });
+      m.fitBounds(bounds, { padding: 60, maxZoom: 16.5, duration: 1600 });
     } else if (drv) m.easeTo({ center: [drv[1], drv[0]], duration: 1500 });
   }, [ready, drv?.[0], drv?.[1], dest?.[0], dest?.[1]]);
   useEffect(() => () => { map.current && map.current.remove(); map.current = null; marks.current = {}; fitted.current = ''; }, []);
