@@ -1,4 +1,3 @@
-/* لوحة التحكم الجديدة: بتستبدل الصفحة الرئيسية للأدمن وبتستخدم نفس الـ API */
 (() => {
   const view = document.getElementById('v-dash');
   view.innerHTML = '<div class="db" id="db"></div>';
@@ -107,7 +106,7 @@
 })();
 
 ;(() => {
-/* صوت الكليك متولّد بـ WebAudio (من غير ملفات). */
+
 let ctx;
 let muted = false;
 try { muted = localStorage.getItem('thamara_mute') === '1'; } catch (e) {}
@@ -139,7 +138,7 @@ function installSound() {
 installSound();
 })();
 
-;(() => { // بحث سريع Ctrl/⌘ + K
+;(() => {
   const open = async () => { await go('products'); document.getElementById('ps').focus(); };
   const b = document.createElement('button'); b.className = 'kbtn'; b.innerHTML = '<span>دوّر في المنتجات…</span><kbd translate="no">Ctrl K</kbd>'; b.onclick = open;
   document.getElementById('sv').before(b);
