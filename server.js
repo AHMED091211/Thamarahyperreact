@@ -266,7 +266,7 @@ app.delete('/api/admin/products/:id', auth, wrap(async (req, res) => {
   if (r.rows[0] && r.rows[0].image_id) await pool.query('DELETE FROM images WHERE id=$1', [r.rows[0].image_id]);
   res.json({ ok: true });
 }));
-app.get('/api/admin/new', auth, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); res.json((await pool.query('SELECT id, name, total, status, created_at FROM orders ORDER BY id DESC LIMIT 30')).rows); }));
+app.get('/api/admin/new', auth, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); res.json((await pool.query('SELECT id, name, total, status, created_at, items FROM orders ORDER BY id DESC LIMIT 30')).rows); }));
 app.get('/api/admin/orders', auth, wrap(async (req, res) => res.json((await pool.query('SELECT * FROM orders ORDER BY id DESC LIMIT 300')).rows)));
 app.patch('/api/admin/orders/:id', auth, wrap(async (req, res) => {
   const b = req.body || {}, id = Number(req.params.id);
@@ -375,7 +375,7 @@ app.delete('/api/admin/categories/:id', auth, wrap(async (req, res) => {
   }
   res.json({ ok: true });
 }));
-app.delete('/api/admin/orders/:id', auth, owner, wrap(async (req, res) => { await pool.query('DELETE FROM orders WHERE id=$1', [Number(req.params.id)]); res.json({ ok: true }); }));
+app.delete('/api/admin/orders/:id', auth, owner, wrap(async (req, res) => { await pool.query('DELETE FROM orders WHERE id=$1', [Number(req.params.id)]); await pool.query("SELECT setval(pg_get_serial_sequence('orders','id'), COALESCE((SELECT max(id) FROM orders),0)+1, false)"); res.json({ ok: true }); }));
 app.post('/api/admin/settings', auth, wrap(async (req, res) => {
   const b = req.body || {}, out = {};
   if ('whatsapp' in b) { const w = clean(b.whatsapp, 20).replace(/\D/g, ''); if (w.length < 8) return res.status(400).json({ error: 'whatsapp' }); out.whatsapp = w; }
@@ -415,6 +415,27 @@ app.delete('/api/admin/users/:id', auth, owner, wrap(async (req, res) => {
 
 const page = n => [path.join(__dirname, 'public', n), path.join(__dirname, n)].find(p => fs.existsSync(p));
 const send = n => (req, res) => { const f = page(n); f ? res.sendFile(f) : res.status(404).send('الملف ' + n + ' مش موجود على GitHub'); };
+app.get('/api/admin/today', auth, wrap(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const w = `status<>'cancelled' AND (created_at AT TIME ZONE 'Africa/Cairo')::date = (now() AT TIME ZONE 'Africa/Cairo')::date`;
+  const [o, p] = await Promise.all([pool.query(`SELECT count(*)::int c, COALESCE(sum(total),0)::float s FROM orders WHERE ${w}`),
+    pool.query(`SELECT i->>'name' name, sum((i->>'qty')::int)::int qty FROM orders, jsonb_array_elements(items) i WHERE ${w} GROUP BY 1 ORDER BY 2 DESC, 1`)]);
+  res.json({ orders: o.rows[0].c, total: o.rows[0].s, items: p.rows.reduce((a, r) => a + r.qty, 0), products: p.rows });
+}));
+app.post('/api/admin/reset-orders', auth, owner, wrap(async (req, res) => {
+  if (req.body.confirm !== 'RESET') return res.status(400).json({ error: 'confirm' });
+  await pool.query('TRUNCATE orders RESTART IDENTITY');
+  res.json({ ok: true });
+}));
+app.post('/api/admin/demo-products', auth, owner, wrap(async (req, res) => {
+  let added = 0;
+  for (const [n, c, price] of [['أرز مصري ١ كجم', 'بقالة وتموين', 35], ['مكرونة قلم ٤٠٠ جم', 'بقالة وتموين', 15], ['زيت عباد الشمس ١ لتر', 'بقالة وتموين', 85], ['سكر أبيض ١ كجم', 'بقالة وتموين', 35], ['دقيق فاخر ١ كجم', 'بقالة وتموين', 28], ['صلصة طماطم ٣٠٠ جم', 'معلبات ومجمدات', 25], ['تونة قطع ١٤٠ جم', 'معلبات ومجمدات', 65], ['فول مدمس ٤٠٠ جم', 'معلبات ومجمدات', 20], ['لبن كامل الدسم ١ لتر', 'ألبان وبيض', 48], ['جبنة بيضاء ٥٠٠ جم', 'ألبان وبيض', 70], ['بيض ٣٠ بيضة', 'ألبان وبيض', 170], ['شاي ناعم ٢٥٠ جم', 'مشروبات', 70], ['مياه معدنية ١.٥ لتر', 'مشروبات', 10], ['مسحوق غسيل ٢.٥ كجم', 'منظفات', 190], ['سائل أطباق ١ لتر', 'منظفات', 45], ['مناديل ورقية ٥ عبوات', 'عناية شخصية', 75]]) {
+    await pool.query('INSERT INTO categories (name, position) SELECT $1::text, COALESCE(max(position),0)+1 FROM categories ON CONFLICT DO NOTHING', [c]);
+    const r = await pool.query('INSERT INTO products (name, category, price, description, active, in_stock, featured) SELECT $1::text, $2::text, $3::numeric, $4::text, true, true, false WHERE NOT EXISTS (SELECT 1 FROM products WHERE name=$1::text)', [n, c, price, '']);
+    added += r.rowCount;
+  }
+  res.json({ added });
+}));
 app.get(['/', '/index.html'], send('index.html'));
 app.get(['/admin', '/admin.html'], (req, res) => { res.set('X-Robots-Tag', 'noindex'); send('admin.html')(req, res); });
 
