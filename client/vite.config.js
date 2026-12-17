@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
-// الـ build بيطلع جوّه public/ (index.html + assets/) فسيرفر Express شغّال زي ما هو من غير أي تعديل.
 export default defineConfig({
   root: here,
   base: '/',
