@@ -2,7 +2,7 @@ require('dotenv').config();
 const fs = require('fs'), express = require('express'), crypto = require('crypto'), path = require('path'), { Pool } = require('pg');
 let compression = null; try { compression = require('compression'); } catch (e) {}
 
-const URL_ = process.env.DATABASE_URL || '';
+const URL_ = (process.env.DATABASE_URL || '').replace(/sslmode=(prefer|require|verify-ca)\b/, 'sslmode=verify-full');
 if (!URL_ || !process.env.ADMIN_PASSWORD) { console.error('DATABASE_URL و ADMIN_PASSWORD لازم يتحطوا في Environment.'); process.exit(1); }
 const pool = new Pool({ connectionString: URL_, ssl: /localhost|127\.0\.0\.1/.test(URL_) ? false : { rejectUnauthorized: false }, max: 5 });
 const SECRET = process.env.SESSION_SECRET || 'change-me-' + process.env.ADMIN_PASSWORD;
