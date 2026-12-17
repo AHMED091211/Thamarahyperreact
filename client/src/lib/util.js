@@ -20,6 +20,8 @@ export const shipOf = (info, sub) => {
   return fee > 0 && !(free > 0 && sub >= free) ? fee : 0;
 };
 
+export const zonesOf = info => String((info && info.zones) || '').split('\n').map(l => l.split(/[،,]/).map(x => x.trim())).filter(a => a[0]).map(a => ({ name: a[0], fee: Math.max(0, Number(a[1]) || 0), time: a[2] || '' }));
+
 export const payMethods = info => {
   const vOk = info.pay_vodafone === '1' && !!info.vodafone_number, iOk = info.pay_instapay === '1' && !!info.instapay_handle, m = [];
   if (info.pay_cod !== '0') m.push({ k: 'cod', ic: 'cash', t: 'كاش عند الاستلام', s: 'تدفع للمندوب لما الطلب يوصلك', ok: true });
