@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="/i18n.js"></script><script src="/skins.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><script src="/i18n.js"></script><script src="/skins.js?v=3"></script><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><meta name="theme-color" content="#f6f4ef"><title>لوحة التحكم | ثمرة التوحيد</title>
 <script>(function(){var t;try{t=localStorage.getItem("thamara_theme")}catch(e){}if(t!=="dark"&&t!=="light")t="dark";document.documentElement.dataset.theme=t})();</script>
 <link rel="icon" type="image/png" href="/favicon.png?v=4">
@@ -184,7 +184,26 @@ main{padding-bottom:100px}.two{grid-template-columns:1fr}.tb h1{font-size:1.6rem
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .lg{display:block;background:var(--logo) center/cover no-repeat;border-radius:50%;flex:none}
 </style><link rel="stylesheet" href="/admin-pro.css">
-</head><body>
+<style>
+/* إصلاح وتخفيف الموبيل: لازم يفضل بعد admin-pro.css */
+@media(min-width:901px){#mout{display:none!important}}
+@media(max-width:900px){
+html body #mout .i{display:block!important}
+html body .shell,html body .shell.mini{grid-template-columns:minmax(0,1fr)!important}
+html body .shell .side{position:fixed!important;inset:auto 0 0 0!important;width:auto!important;height:auto!important;margin:0!important;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;flex-direction:row!important;overflow:hidden!important;border-radius:18px 18px 0 0!important;border-top:1px solid var(--line2)!important;background:var(--sidebg)!important;z-index:40;animation:none!important}
+html body .side :is(.brandbox,.me,.wsc,.wsl,.wsm,.wsa){display:none!important}
+html body .side .nav{flex-direction:row!important;flex:1;min-width:0;gap:2px;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+html body .side .nav button{position:relative;flex:1 0 66px!important;flex-direction:column!important;justify-content:flex-start;align-items:center;gap:3px;min-height:56px;padding:7px 4px!important;font-size:.68rem!important;line-height:1.3;text-align:center;animation:none!important;translate:none!important}
+html body .nav .dot{position:absolute;top:0;inset-inline-end:8px;margin:0}
+html body main{min-width:0;padding:14px 12px calc(96px + env(safe-area-inset-bottom))!important;overflow-x:clip}
+html body .tb{flex-wrap:wrap;gap:8px}
+html body .tb h1{flex:1;min-width:0;font-size:1.4rem}
+html body .tb .skbar{order:9;flex:1 0 100%;flex-wrap:wrap;justify-content:space-between}
+html body .db>*{min-width:0}
+html body::before,html body::after{filter:none!important;animation-duration:45s!important}
+html body .shell .side{backdrop-filter:blur(8px)!important;-webkit-backdrop-filter:blur(8px)!important}
+}
+</style></head><body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v7a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3z"/><path d="M4 12.5H2M20 12.5h2"/><path d="M6.5 10c0-2.8 2.4-4.5 5.5-4.5s5.5 1.7 5.5 4.5M12 5.5V3.8M10.5 3.8h3"/></symbol>
 <symbol id="i-utensils" viewBox="0 0 24 24"><ellipse cx="7" cy="6.5" rx="2.6" ry="3.6"/><path d="M7 10.2V21"/><path d="M15 3v5a3 3 0 0 0 6 0V3M18 11v10"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 3.5l9 8M5.5 9.5V20.5h13V9.5M10 20.5v-6h4v6"/></symbol>
@@ -271,10 +290,10 @@ main{padding-bottom:100px}.two{grid-template-columns:1fr}.tb h1{font-size:1.6rem
     <div class="brandbox"><span class="lg" style="width:48px;height:48px;box-shadow:0 0 0 2px var(--gold)"></span><span><b>ثمرة التوحيد</b><small>HYPER</small></span></div>
     <nav class="nav" id="nav"></nav>
     <div class="me"><div><b id="who"></b><small id="role"></small></div>
-      <div class="row2"><a class="mini" id="site" href="/" target="_blank"><svg class="i"><use href="#i-external"/></svg>الموقع</a><button class="mini" id="out"><svg class="i"><use href="#i-logout"/></svg>خروج</button></div></div>
+      <div class="row2"><a class="mini" id="site" href="/" target="_blank" rel="noopener noreferrer"><svg class="i"><use href="#i-external"/></svg>الموقع</a><button class="mini" id="out"><svg class="i"><use href="#i-logout"/></svg>خروج</button></div></div>
   </aside>
   <main>
-    <div class="tb"><h1 id="title"></h1><div class="sv" id="sv"></div><button class="themebtn" id="theme" aria-label="تبديل الوضع الليلي والنهاري"><svg class="i t-moon"><use href="#i-moon"/></svg><svg class="i t-sun"><use href="#i-sun"/></svg></button></div>
+    <div class="tb"><h1 id="title"></h1><div class="sv" id="sv"></div><button class="themebtn" id="mout" type="button" aria-label="تسجيل الخروج" onclick="document.getElementById('out').click()"><svg class="i"><use href="#i-logout"/></svg></button><button class="themebtn" id="theme" aria-label="تبديل الوضع الليلي والنهاري"><svg class="i t-moon"><use href="#i-moon"/></svg><svg class="i t-sun"><use href="#i-sun"/></svg></button></div>
 
     <section id="v-dash">
       <div class="stats" id="stats"></div>
@@ -335,7 +354,7 @@ main{padding-bottom:100px}.two{grid-template-columns:1fr}.tb h1{font-size:1.6rem
         <label for="s-address">عنوان المحل (يظهر في آخر الموقع)</label><input id="s-address"></div>
       <div class="box"><h2><svg class="i"><use href="#i-truck"/></svg>الشحن</h2>
         <div class="row"><div><label for="s-shipping_fee">مصاريف الشحن (ج.م) — 0 يعني مجاني</label><input id="s-shipping_fee" type="number" min="0" inputmode="numeric"></div>
-        <div><label for="s-free_over">الشحن مجاني لو الطلب أكبر من (ج.م)</label><input id="s-free_over" type="number" min="0" inputmode="numeric"></div></div><div class="hint">لو الاتنين صفر، التوصيل يبقى بدون رسوم.</div></div>
+        <div><label for="s-free_over">الشحن مجاني لو الطلب أكبر من (ج.م)</label><input id="s-free_over" type="number" min="0" inputmode="numeric"></div></div><div class="hint">لو الاتنين صفر، التوصيل يبقى بدون رسوم.</div><label for="s-zones">مناطق التوصيل (كل منطقة في سطر: الاسم ، السعر ، الميعاد)</label><textarea id="s-zones" rows="5" style="width:100%" placeholder="السلام ، 15 ، خلال 45 دقيقة"></textarea><div class="hint">لو كتبت مناطق، سعرها بيتحسب بدل مصاريف الشحن الثابتة.</div></div>
       <div class="box"><h2><svg class="i"><use href="#i-wallet"/></svg>طرق الدفع</h2>
         <div class="warn" id="paywarn" hidden><svg class="i"><use href="#i-bell"/></svg><span id="paywarntxt"></span></div>
         <div class="payset"><div class="tgl"><button class="sw" id="s-pay_cod" role="switch" aria-checked="true" aria-label="كاش عند الاستلام"></button>كاش عند الاستلام</div></div>
@@ -685,7 +704,7 @@ $("#klist").onclick = async e => {
 };
 
 /* settings (auto-save) */
-const SKEYS = ["whatsapp", "messenger", "hours", "address", "shipping_fee", "free_over", "facebook", "instagram", "tiktok", "vodafone_number", "vodafone_name", "instapay_handle", "instapay_name"], TKEYS = ["pay_cod", "pay_vodafone", "pay_instapay"];
+const SKEYS = ["whatsapp", "messenger", "hours", "address", "shipping_fee", "free_over", "zones", "facebook", "instagram", "tiktok", "vodafone_number", "vodafone_name", "instapay_handle", "instapay_name"], TKEYS = ["pay_cod", "pay_vodafone", "pay_instapay"];
 async function loadSettings() {
   sdirty = false; const c = await fetch("/api/config").then(r => r.json());
   SKEYS.forEach(k => $("#s-" + k).value = c[k] ?? "");
