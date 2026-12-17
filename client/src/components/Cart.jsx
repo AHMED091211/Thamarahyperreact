@@ -83,6 +83,8 @@ export function CartDrawer() {
   const send = () => {
     const name = (cust.name || '').trim(), phone = (cust.phone || '').trim(), addr = (cust.addr || '').trim(), note = (cust.note || '').trim();
     if (!ids.length) return setErr('السلة فاضية. أضف منتج الأول.');
+    const l = cust.geo === null ? null : cust.geo || getLoc();
+    if (!l) { dispatchEvent(new Event('pick-loc')); return setErr('حدد مكان التوصيل على الخريطة عشان المندوب يوصلك.'); }
     if (!name || !phone || !addr) return setErr('اكتب الاسم ورقم الموبايل والعنوان عشان نوصلك الطلب.');
     if (phone.replace(/\D/g, '').length < 10) return setErr('رقم الموبايل ناقص. اتأكد منه.');
     if (zones.length && !zone) return setErr('اختار منطقة التوصيل.');
@@ -92,9 +94,8 @@ export function CartDrawer() {
     fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone, address: addr, zone: zone ? zone.name : undefined, note, payment: payMethod, coupon: coupon ? coupon.code : undefined, proof: online ? proof : undefined, items: ids.map(i => ({ id: Number(i), qty: cart[i] })) }) })
       .then(r => r.json().then(j => { if (!r.ok) throw j.error || 0; return j; }))
       .then(o => {
-        keep([{ addr, zone: zone ? zone.name : '' }, ...saved.filter(a => a.addr !== addr)].slice(0, 5));
-        const l = getLoc();
-        if (l && addr.includes(l.text)) fetch('/api/track/dest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, phone, lat: l.lat, lng: l.lng }) }).catch(() => {});
+        keep([{ addr, zone: zone ? zone.name : '', geo: l }, ...saved.filter(a => a.addr !== addr)].slice(0, 5));
+        fetch('/api/track/dest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, phone, lat: l.lat, lng: l.lng }) }).catch(() => {});
         setOrders(list => [{ id: o.id, phone, total: o.total, at: Date.now() }, ...list.filter(x => x.id !== o.id)].slice(0, 20));
         setReceipt({ id: o.id, items: nItems, discount: o.discount, total: o.total, online, mg });
         setCart({}); setCoupon(null); couponSub.current = -1; setCpn(''); setCmsg({ cls: 'cmsg', text: '' }); setProof(null);
@@ -150,7 +151,7 @@ export function CartDrawer() {
         ) : null}
         {saved.map(a => (
           <div key={a.addr} style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-            <button type="button" aria-pressed={cust.addr === a.addr} onClick={() => setCust(c => ({ ...c, addr: a.addr, zone: a.zone }))} style={{ flex: 1, textAlign: 'start', padding: '8px 12px', borderRadius: 12, font: 'inherit', color: 'inherit', background: 'transparent', border: cust.addr === a.addr ? '2px solid var(--saffron)' : '1px solid rgba(128,128,128,.35)' }}>{a.addr}</button>
+            <button type="button" aria-pressed={cust.addr === a.addr} onClick={() => setCust(c => ({ ...c, addr: a.addr, zone: a.zone, geo: a.geo || null }))} style={{ flex: 1, textAlign: 'start', padding: '8px 12px', borderRadius: 12, font: 'inherit', color: 'inherit', background: 'transparent', border: cust.addr === a.addr ? '2px solid var(--saffron)' : '1px solid rgba(128,128,128,.35)' }}>{a.addr}</button>
             <button type="button" aria-label="امسح العنوان" onClick={() => keep(saved.filter(x => x !== a))} style={{ width: 40, borderRadius: 12, color: 'inherit', background: 'transparent', border: '1px solid rgba(128,128,128,.35)' }}>×</button>
           </div>
         ))}
