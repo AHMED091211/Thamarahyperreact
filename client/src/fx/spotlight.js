@@ -1,4 +1,3 @@
-/* ضوء ناعم بيتبع الماوس على الكروت (بيحدّث --mx/--my بس، من غير ما يلمس الـ DOM) */
 const SEL = '.pcard,.tile,.perk,.dept';
 export function installSpotlight() {
   if (matchMedia('(prefers-reduced-motion:reduce)').matches || !matchMedia('(hover:hover)').matches) return () => {};
