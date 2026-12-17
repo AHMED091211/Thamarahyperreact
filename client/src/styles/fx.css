@@ -1,18 +1,9 @@
-/* طبقة الحركة: مفيش ألوان جديدة، كله من متغيّرات الموقع. */
-
-/* عنوان الـ hero: BlurText (React Bits) بدل حركة الـ mask القديمة */
 .s-txt h2{overflow:visible}
 .s-txt h2 .ln{display:block;transform:none;animation:none!important}
 .s-txt h2 p{margin:0!important;opacity:1!important;transform:none!important;animation:none!important;max-width:none!important;font-size:inherit!important;line-height:inherit}
 
-/* LightRays: بين خلفية السلايد والنص */
-.fx-rays{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5}
-
-/* StarBorder على زر الـ hero: الشعاع بيلف على الحافة ويطلع برّاها شوية */
 .cta.star-border{position:relative;isolation:isolate;overflow:visible}
 .cta.star-border .rip{display:none}
 
-/* Lenis بيقفل pointer-events على أي iframe: لوحة التحكم جوّاها iframe فلازم تفضل شغّالة */
 #cp iframe{pointer-events:auto!important}
 
-@media (prefers-reduced-motion:reduce){.fx-rays{opacity:.4}}
