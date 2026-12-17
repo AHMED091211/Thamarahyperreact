@@ -5,7 +5,7 @@ let compression = null; try { compression = require('compression'); } catch (e) 
 const URL_ = (process.env.DATABASE_URL || '').replace(/sslmode=(prefer|require|verify-ca)\b/, 'sslmode=verify-full');
 if (!URL_ || !process.env.ADMIN_PASSWORD) { console.error('DATABASE_URL و ADMIN_PASSWORD لازم يتحطوا في Environment.'); process.exit(1); }
 const pool = new Pool({ connectionString: URL_, ssl: /localhost|127\.0\.0\.1/.test(URL_) ? false : { rejectUnauthorized: false }, max: 5 });
-const SECRET = process.env.SESSION_SECRET || 'change-me-' + process.env.ADMIN_PASSWORD;
+const SECRET = process.env.SESSION_SECRET || crypto.scryptSync(process.env.ADMIN_PASSWORD, 'thamara-session', 32).toString('hex');
 const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
@@ -16,6 +16,14 @@ app.use((req, res, next) => {
   next();
 });
 if (compression) app.use(compression());
+app.use('/api', (req, res, next) => {
+  const o = req.headers.origin;
+  if (o && !['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    let host; try { host = new URL(o).host; } catch (e) {}
+    if (host !== req.get('host')) return res.status(403).json({ error: 'origin' });
+  }
+  next();
+});
 app.use(express.json({ limit: '4mb' }));
 
 const wrap = fn => (req, res) => fn(req, res).catch(e => { console.error(e); res.status(500).json({ error: 'server' }); });
