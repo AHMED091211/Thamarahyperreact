@@ -12,7 +12,7 @@ export function LocationBar() {
   useEffect(() => { const on = () => setOpen(true); addEventListener('pick-loc', on); return () => removeEventListener('pick-loc', on); }, []);
   const choose = l => {
     try { localStorage.setItem('thamara_loc', JSON.stringify(l)); } catch (e) {}
-    setLoc(l); setCust(c => ({ ...c, addr: l.text })); setOpen(false);
+    setLoc(l); setCust(c => ({ ...c, addr: l.text, geo: { lat: l.lat, lng: l.lng } })); setOpen(false);
   };
   return (
     <>
