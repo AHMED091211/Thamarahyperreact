@@ -1,4 +1,4 @@
-const V = 'thamara-v18', SHELL = ['/', '/offline.html', '/icons.svg?v=5', '/logo.webp?v=4', '/favicon.png?v=4', '/icon-192.png'];
+const V = 'thamara-v19', SHELL = ['/', '/offline.html', '/icons.svg?v=5', '/logo.webp?v=4', '/favicon.png?v=4', '/icon-192.png'];
 const NET_ONLY = /^\/(api\/(admin|me|login|logout|orders|coupon|track)|admin)/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => Promise.allSettled(SHELL.map(u => c.add(u)))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   if (u.origin === location.origin && NET_ONLY.test(u.pathname)) return;
   if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { const k = r.clone(); caches.open(V).then(c => c.put('/', k)); return r; }).catch(async () => (await caches.match('/')) || caches.match('/offline.html')));
+    e.respondWith(fetch(req).then(r => { if (u.pathname === '/') { const k = r.clone(); caches.open(V).then(c => c.put('/', k)); } return r; }).catch(async () => (await caches.match('/')) || caches.match('/offline.html')));
     return;
   }
   if (u.origin === location.origin) {
