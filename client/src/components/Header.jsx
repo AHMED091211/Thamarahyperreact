@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { LocationBar } from './LocationBar';
 import { Ico } from './Ico';
 import { muted, toggleMute } from '../fx/sound';
 import { useStore } from '../lib/store';
@@ -51,6 +52,7 @@ export function Header() {
         <a className="brand" href="/" id="home" aria-label="هايبر ثمرة التوحيد" onClick={e => { e.preventDefault(); scrollToTop(); }}>
           <span className="lg" aria-hidden="true" /><span><b>ثمرة التوحيد</b><small>HYPER</small></span>
         </a>
+        <LocationBar />
         <button className="inst" id="install" hidden={!installable} onClick={doInstall}><Ico n="download" />ثبّت التطبيق</button>
         <button className="ib" aria-label="صوت الأزرار" aria-pressed={!quiet} onClick={() => setQuiet(toggleMute())}><Ico n={quiet ? 'mute' : 'vol'} /></button>
         <button className="ib" id="theme" aria-label="تبديل الوضع الليلي والنهاري" onClick={toggleTheme}><Ico n="moon" c="t-moon" /><Ico n="sun" c="t-sun" /></button>
