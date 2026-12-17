@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { useEffect, useState } from 'react';
 import { Ico } from './Ico';
 import { ImgBox, Tag } from './ProductCard';
@@ -61,25 +62,32 @@ export function IosSheet() {
   );
 }
 
-const ST = { new: 'استلمنا الطلب', confirmed: 'اتأكد وبيتجهز', delivered: 'اتسلّم', cancelled: 'اتلغى' };
-async function trackOne(id, phone) {
+const ST = { new: 'استلمنا الطلب', confirmed: 'اتأكد طلبك', preparing: 'بنجهّز طلبك', onway: 'المندوب في الطريق', delivered: 'اتسلّم' , cancelled: 'اتلغى' };
+export async function trackOne(id, phone) {
   try { const r = await fetch(`/api/track?id=${id}&phone=${encodeURIComponent(phone)}`); return r.ok ? await r.json() : null; } catch (e) { return null; }
 }
+
+const LiveMap = lazy(() => import('./LiveMap'));
 
 function OrderCard({ o, d, anim }) {
   if (!d) return (
     <div className="ocard"><div className="oh"><b>طلب #{num(o.id)}</b><span className="pill2">مش قادرين نحدّث الحالة</span></div>
       <small style={{ color: 'var(--muted)' }}>اتأكد من النت وجرّب تاني.</small></div>
   );
-  const lvl = d.status === 'delivered' ? 2 : d.status === 'confirmed' ? 1 : 0, can = d.status === 'cancelled';
+  const flow = ['new', 'confirmed', 'preparing', 'onway', 'delivered'];
+  const lvl = Math.max(0, flow.indexOf(d.status)), can = d.status === 'cancelled';
   const pay = d.payment_method === 'cod' ? 'كاش عند الاستلام' : d.payment_status === 'paid' ? 'الدفع اتأكد' : d.payment_status === 'rejected' ? 'الدفع مرفوض: كلمنا' : 'بنراجع إثبات الدفع';
-  const stp = [['receipt', 'استلمنا'], ['check', 'اتأكد'], ['store', 'اتسلّم']];
+  const ic = ['receipt', 'check', 'store', 'pin', 'award'];
+  const eta = new Date(new Date(d.created_at).getTime() + 45 * 60000).toLocaleTimeString(document.documentElement.lang === 'en' ? 'en-US' : 'ar-EG', { hour: 'numeric', minute: '2-digit' });
   return (
     <div className="ocard">
       <div className="oh"><b>طلب #{num(d.id)}</b><span className={'pill2 ' + (can ? 'r' : d.status === 'delivered' ? 'g' : '')}>{ST[d.status] || d.status}</span></div>
       {can ? null : (
-        <div className="steps3"><i className="fill" style={{ width: anim ? lvl * 33.2 + '%' : 0 }} />
-          {stp.map((s, i) => <div key={i} className={'st ' + (i <= lvl ? 'ok ' : '') + (i === lvl && d.status !== 'delivered' ? 'now' : '')}><span className="dot"><Ico n={s[0]} /></span>{s[1]}</div>)}
+        <div className="trk5">
+          {d.status === 'delivered' ? null : <p className="eta"><span>الوصول المتوقع حوالي</span> <b translate="no">{eta}</b></p>}
+          <div className="bar5"><i style={{ width: anim ? lvl * 25 + '%' : 0 }} /></div>
+          {d.status === 'delivered' ? null : <Suspense fallback={null}><LiveMap d={d} phone={o.phone} /></Suspense>}
+          <ol>{flow.map((k, i) => <li key={k} className={i < lvl || d.status === 'delivered' ? 'ok' : i === lvl ? 'ok now' : ''}><span><Ico n={ic[i]} /></span>{ST[k]}</li>)}</ol>
         </div>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--ink2)', fontSize: '.88rem' }}><span>{pay}</span><b className="disp" style={{ fontSize: '1.15rem' }}>{money(d.total)}</b></div>
@@ -103,7 +111,7 @@ export function OrdersSheet() {
       const r = await Promise.all(orders.map(o => trackOne(o.id, o.phone)));
       if (dead) return; setDs(r); setAnim(false); setTimeout(() => !dead && setAnim(true), 80);
     };
-    paint(); const t = setInterval(paint, 30000);
+    paint(); const t = setInterval(paint, 6000);
     return () => { dead = true; clearInterval(t); };
   }, [open, orders]);
 
