@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { reduce } from '../lib/util';
 
-/* نفس نظام .enter/.in بتاع الموقع القديم (كروت المنتجات والأقسام بتظهر وقت ما تدخل الشاشة) */
 let io;
 const cbs = new WeakMap();
 function observer() {
