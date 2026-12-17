@@ -67,6 +67,7 @@ async function init() {
     CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT);
     ALTER TABLE products ADD COLUMN IF NOT EXISTS in_stock BOOLEAN NOT NULL DEFAULT true;
     ALTER TABLE products ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT false;
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS driver_lat DOUBLE PRECISION, ADD COLUMN IF NOT EXISTS driver_lng DOUBLE PRECISION, ADD COLUMN IF NOT EXISTS driver_at TIMESTAMPTZ, ADD COLUMN IF NOT EXISTS dest_lat DOUBLE PRECISION, ADD COLUMN IF NOT EXISTS dest_lng DOUBLE PRECISION;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping NUMERIC NOT NULL DEFAULT 0;
     ALTER TABLE orders ADD COLUMN IF NOT EXISTS note TEXT DEFAULT '';
     CREATE TABLE IF NOT EXISTS categories (id SERIAL PRIMARY KEY, name TEXT UNIQUE NOT NULL, icon TEXT DEFAULT '', position INT NOT NULL DEFAULT 0);
@@ -116,7 +117,7 @@ app.get('/api/products', wrap(async (req, res) => {
 }));
 
 const trackLog = new Map();
-function trackLimited(ip) { const now = Date.now(), t = (trackLog.get(ip) || []).filter(x => now - x < 600000); t.push(now); trackLog.set(ip, t); return t.length > 40; }
+function trackLimited(ip) { const now = Date.now(), t = (trackLog.get(ip) || []).filter(x => now - x < 600000); t.push(now); trackLog.set(ip, t); return t.length > 400; }
 async function findCoupon(code, subtotal) {
   const c = clean(code, 30).toUpperCase(); if (!c) return null;
   const { rows } = await pool.query('SELECT * FROM coupons WHERE code=$1 AND active', [c]);
@@ -137,11 +138,27 @@ app.post('/api/coupon', wrap(async (req, res) => {
   if (r.error) return res.status(400).json(r);
   res.json({ ok: true, code: r.code, kind: r.kind, value: r.value, discount: r.discount });
 }));
+const driverKey = id => sign('driver:' + id);
+const coords = b => { const la = Number(b.lat), ln = Number(b.lng); return b.lat != null && b.lng != null && Math.abs(la) <= 90 && Math.abs(ln) <= 180 ? [la, ln] : null; };
+app.get('/api/admin/orders/:id/driver-link', auth, wrap(async (req, res) => { const id = Number(req.params.id); res.json({ path: `/driver.html#${id}.${driverKey(id)}` }); }));
+app.post('/api/driver', wrap(async (req, res) => {
+  const b = req.body || {}, id = Number(b.id) || 0, c = coords(b);
+  if (!c || b.key !== driverKey(id)) return res.status(403).json({ error: 'bad' });
+  const r = await pool.query(`UPDATE orders SET driver_lat=$1, driver_lng=$2, driver_at=now(), status='onway' WHERE id=$3 AND status IN ('confirmed','preparing','onway')`, [...c, id]);
+  res.status(r.rowCount ? 200 : 409).json({ ok: !!r.rowCount });
+}));
+app.post('/api/track/dest', wrap(async (req, res) => {
+  if (trackLimited(req.ip)) return res.status(429).json({ error: 'many' });
+  const b = req.body || {}, c = coords(b), ph = String(b.phone || '').replace(/\D/g, '').slice(-8);
+  if (!c || ph.length < 8) return res.status(400).json({ error: 'missing' });
+  await pool.query(`UPDATE orders SET dest_lat=$1, dest_lng=$2 WHERE id=$3 AND right(regexp_replace(phone, '\\D', '', 'g'), 8)=$4`, [...c, Number(b.id) || 0, ph]);
+  res.json({ ok: true });
+}));
 app.get('/api/track', wrap(async (req, res) => {
   if (trackLimited(req.ip)) return res.status(429).json({ error: 'many' });
   const id = Number(req.query.id) || 0, ph = String(req.query.phone || '').replace(/\D/g, '').slice(-8);
   if (!id || ph.length < 8) return res.status(400).json({ error: 'missing' });
-  const { rows } = await pool.query(`SELECT id, status, payment_method, payment_status, total, shipping, discount, items, created_at FROM orders WHERE id=$1 AND right(regexp_replace(phone, '\\D', '', 'g'), 8)=$2`, [id, ph]);
+  const { rows } = await pool.query(`SELECT id, status, payment_method, payment_status, total, shipping, discount, items, created_at, dest_lat, dest_lng, CASE WHEN status='onway' THEN driver_lat END AS driver_lat, CASE WHEN status='onway' THEN driver_lng END AS driver_lng, driver_at FROM orders WHERE id=$1 AND right(regexp_replace(phone, '\\D', '', 'g'), 8)=$2`, [id, ph]);
   if (!rows[0]) return res.status(404).json({ error: 'none' });
   res.set('Cache-Control', 'no-store'); res.json(rows[0]);
 }));
@@ -231,7 +248,7 @@ app.get('/api/admin/orders', auth, wrap(async (req, res) => res.json((await pool
 app.patch('/api/admin/orders/:id', auth, wrap(async (req, res) => {
   const b = req.body || {}, id = Number(req.params.id);
   if ('status' in b) {
-    if (!['new', 'confirmed', 'delivered', 'cancelled'].includes(b.status)) return res.status(400).json({ error: 'status' });
+    if (!['new', 'confirmed', 'preparing', 'onway', 'delivered', 'cancelled'].includes(b.status)) return res.status(400).json({ error: 'status' });
     await pool.query('UPDATE orders SET status=$1 WHERE id=$2', [b.status, id]);
   }
   if ('payment_status' in b) {
@@ -381,6 +398,7 @@ app.get(['/admin', '/admin.html'], (req, res) => { res.set('X-Robots-Tag', 'noin
 app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '7d', index: false,
   setHeaders: (res, f) => {
+    if (/[\\/]assets[\\/]/.test(f)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
     if (/sw\.js$|manifest\.webmanifest$/.test(f)) res.set('Cache-Control', 'no-cache');
     if (/\.webmanifest$/.test(f)) res.type('application/manifest+json');
     if (/sw\.js$/.test(f)) res.set('Service-Worker-Allowed', '/');
