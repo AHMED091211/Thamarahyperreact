@@ -141,6 +141,12 @@ app.post('/api/coupon', wrap(async (req, res) => {
 const driverKey = id => sign('driver:' + id);
 const coords = b => { const la = Number(b.lat), ln = Number(b.lng); return b.lat != null && b.lng != null && Math.abs(la) <= 90 && Math.abs(ln) <= 180 ? [la, ln] : null; };
 app.get('/api/admin/orders/:id/driver-link', auth, wrap(async (req, res) => { const id = Number(req.params.id); res.json({ path: `/driver.html#${id}.${driverKey(id)}` }); }));
+app.get('/api/driver', wrap(async (req, res) => {
+  const id = Number(req.query.id) || 0;
+  if (req.query.key !== driverKey(id)) return res.status(403).json({ error: 'bad' });
+  const { rows } = await pool.query('SELECT name, phone, address, total, payment_method, dest_lat, dest_lng, status FROM orders WHERE id=$1', [id]);
+  res.set('Cache-Control', 'no-store'); res.status(rows[0] ? 200 : 404).json(rows[0] || {});
+}));
 app.post('/api/driver', wrap(async (req, res) => {
   const b = req.body || {}, id = Number(b.id) || 0, c = coords(b);
   if (!c || b.key !== driverKey(id)) return res.status(403).json({ error: 'bad' });
