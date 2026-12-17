@@ -5,6 +5,7 @@ import { AdminBar, Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Rails, Shop, Perks, Footer } from './components/Sections';
 import { LiveOrder } from './components/LiveOrder';
+import { LocationBar } from './components/LocationBar';
 import { TabBar } from './components/TabBar';
 import { ProductSheet, OrdersSheet, IosSheet } from './components/Sheets';
 import { CartDrawer } from './components/Cart';
@@ -59,6 +60,7 @@ function Shell() {
       <AdminBar />
       <Header />
       <main className="wrap">
+        <LocationBar />
         <Hero ready={splash === 'gone'} />
         <Rails />
         <Shop />
