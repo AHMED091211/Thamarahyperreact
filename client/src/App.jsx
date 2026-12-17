@@ -3,7 +3,8 @@ import { StoreProvider, useStore } from './lib/store';
 import { Sprite, Ico } from './components/Ico';
 import { AdminBar, Header } from './components/Header';
 import { Hero } from './components/Hero';
-import { Ticker, Depts, Rails, Shop, Perks, Footer } from './components/Sections';
+import { Ticker, Rails, Shop, Perks, Footer } from './components/Sections';
+import { LiveOrder } from './components/LiveOrder';
 import { TabBar } from './components/TabBar';
 import { ProductSheet, OrdersSheet, IosSheet } from './components/Sheets';
 import { CartDrawer } from './components/Cart';
@@ -25,7 +26,7 @@ function Splash({ out }) {
 }
 
 function Shell() {
-  const { openEl, closeAll, toastState, cp, closeCP } = useStore();
+  const { openEl, closeAll, toastState, cp, closeCP, me } = useStore();
 
   const [splash, setSplash] = useState(() => {
     if (reduce) return 'gone';
@@ -35,10 +36,14 @@ function Shell() {
   });
   useEffect(() => {
     if (splash === 'gone') return;
-    const t = setTimeout(() => setSplash(splash === 'show' ? 'out' : 'gone'), splash === 'show' ? 1250 : 900);
+    const t = setTimeout(() => setSplash(splash === 'show' ? 'out' : 'gone'), splash === 'show' ? 500 : 350);
     return () => clearTimeout(t);
   }, [splash]);
 
+  useEffect(() => {
+    if (!me) return;
+    ['/admin.html', '/admin-pro.css', '/admin-pro.js'].forEach(h => document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: h })));
+  }, [!!me]);
   useEffect(() => initSmooth(), []);
   useEffect(() => installRipple(), []);
   useEffect(() => installSound(), []);
@@ -56,13 +61,13 @@ function Shell() {
       <main className="wrap">
         <Hero ready={splash === 'gone'} />
         <Ticker />
-        <Depts />
         <Rails />
         <Shop />
         <Perks />
       </main>
       <Footer />
       <TabBar />
+      <LiveOrder />
       <div className={'toast' + (toastState.on ? ' on' : '')} id="toast" role="status">{toastState.msg ? <Ico n="check" /> : null}{toastState.msg}</div>
       <canvas id="fx" />
       <div id="cp" className={cp ? 'on' : ''} data-lenis-prevent>
