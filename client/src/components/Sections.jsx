@@ -175,6 +175,18 @@ export function Shop() {
     return () => io.disconnect();
   }, [shown, list.length, setShown]);
 
+  const drag = e => {
+    const box = bar.current;
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    let x = e.clientX, moved = 0;
+    const move = ev => { const dx = ev.clientX - x; x = ev.clientX; moved += Math.abs(dx); box.scrollLeft -= dx; };
+    const up = () => {
+      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
+      if (moved > 6) { const stop = c => { c.stopPropagation(); c.preventDefault(); }; box.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => box.removeEventListener('click', stop, true)); }
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up);
+  };
+
   const skeleton = !products.length && !loaded;
   const showEmpty = !skeleton && list.length === 0;
   const emptyTxt = !products.length && loadFailed ? 'مقدرناش نحمّل المنتجات. حدّث الصفحة وجرّب تاني.'
@@ -191,7 +203,7 @@ export function Shop() {
         </small></h2>
       </div>
       <div className="shopbar">
-        <div className="chips" id="chips" role="group" aria-label="الأقسام" ref={bar}>
+        <div className="chips" id="chips" role="group" aria-label="الأقسام" ref={bar} onPointerDown={drag} style={{ cursor: 'grab', userSelect: 'none' }}>
           <span className="chip-pill" ref={pill} aria-hidden="true" />
           {chips.map((c, k) => (
             <button key={c.k + c.name} className="chip" aria-pressed={k === active} onClick={() => s.pickChip(c.k, c.name)}><Ico n={c.ic} />{c.name}</button>
