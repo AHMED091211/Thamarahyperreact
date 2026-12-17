@@ -5,7 +5,6 @@ import { AdminBar, Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { Rails, Shop, Perks, Footer } from './components/Sections';
 import { LiveOrder } from './components/LiveOrder';
-import { LocationBar } from './components/LocationBar';
 import { TabBar } from './components/TabBar';
 import { ProductSheet, OrdersSheet, IosSheet } from './components/Sheets';
 import { CartDrawer } from './components/Cart';
@@ -43,6 +42,7 @@ function Shell() {
 
   useEffect(() => {
     if (!me) return;
+    if (!document.getElementById('ntf-js')) document.body.append(Object.assign(document.createElement('script'), { id: 'ntf-js', src: '/admin-notify.js' }));
     ['/admin.html', '/admin-pro.css', '/admin-pro.js'].forEach(h => document.head.append(Object.assign(document.createElement('link'), { rel: 'prefetch', href: h })));
   }, [!!me]);
   useEffect(() => initSmooth(), []);
@@ -60,7 +60,6 @@ function Shell() {
       <AdminBar />
       <Header />
       <main className="wrap">
-        <LocationBar />
         <Hero ready={splash === 'gone'} />
         <Rails />
         <Shop />
