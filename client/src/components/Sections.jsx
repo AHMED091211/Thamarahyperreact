@@ -221,7 +221,7 @@ export function Footer() {
           <p><Ico n="receipt" /><button className="linkbtn" onClick={openOrders}>تابع طلبك</button></p>
           <p><Ico n="lock" />بياناتك وطلبك في أمان</p></div>
       </Reveal>
-      <div className="copy">هايبر ثمرة التوحيد © 2026 · <a href="#" id="team" onClick={e => { e.preventDefault(); openCP('dash'); }}>دخول الفريق</a></div>
+      <div className="copy">هايبر ثمرة التوحيد © 2026 · <a href="/admin.html" id="team" onClick={e => { e.preventDefault(); openCP('dash'); }}>دخول الفريق</a></div>
     </div></footer>
   );
 }
