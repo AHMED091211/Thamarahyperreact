@@ -11,7 +11,6 @@ app.set('trust proxy', 1);
 if (compression) app.use(compression());
 app.use(express.json({ limit: '4mb' }));
 
-// ---------- helpers ----------
 const wrap = fn => (req, res) => fn(req, res).catch(e => { console.error(e); res.status(500).json({ error: 'server' }); });
 const hash = pw => { const s = crypto.randomBytes(16).toString('hex'); return s + ':' + crypto.scryptSync(pw, s, 64).toString('hex'); };
 const same = (a, b) => a.length === b.length && crypto.timingSafeEqual(a, b);
@@ -35,7 +34,7 @@ async function auth(req, res, next) {
 }
 const owner = (req, res, next) => req.user.role === 'owner' ? next() : res.status(403).json({ error: 'owner only' });
 
-const tries = new Map();   // simple brute-force guard: 10 tries / 15 min / IP
+const tries = new Map();
 function limited(ip) {
   const now = Date.now(), t = (tries.get(ip) || []).filter(x => now - x < 900000);
   tries.set(ip, t); return t.length >= 10;
@@ -49,12 +48,11 @@ async function image(dataUrl, table = 'images') {
   const { rows } = await pool.query(`INSERT INTO ${table === 'proofs' ? 'proofs' : 'images'} (mime, data) VALUES ($1,$2) RETURNING id`, [m[1], buf]);
   return rows[0].id;
 }
-const ordersLog = new Map();   // public order guard: 20 orders / hour / IP
+const ordersLog = new Map();
 function orderLimited(ip) { const now = Date.now(), t = (ordersLog.get(ip) || []).filter(x => now - x < 3600000); t.push(now); ordersLog.set(ip, t); return t.length > 20; }
 
 const PRESET = ['بقالة وتموين', 'خضار وفاكهة', 'ألبان وبيض', 'لحوم ودواجن', 'مخبوزات وحلويات', 'مشروبات', 'معلبات ومجمدات', 'منظفات', 'عناية شخصية', 'مستلزمات أطفال', 'أجهزة كهربائية', 'هدايا وألعاب'];
 
-// ---------- database ----------
 async function init() {
   for (let i = 0; i < 6; i++) {
     try { await pool.query('SELECT 1'); break; } catch (e) { console.log('waiting for database...', e.message); await new Promise(r => setTimeout(r, 2500)); }
@@ -83,27 +81,26 @@ async function init() {
       image_id INT, tone TEXT NOT NULL DEFAULT 'saffron', position INT NOT NULL DEFAULT 0, active BOOLEAN NOT NULL DEFAULT true);
     CREATE TABLE IF NOT EXISTS coupons (id SERIAL PRIMARY KEY, code TEXT UNIQUE NOT NULL, kind TEXT NOT NULL DEFAULT 'percent', value NUMERIC NOT NULL,
       min_order NUMERIC NOT NULL DEFAULT 0, max_uses INT, uses INT NOT NULL DEFAULT 0, active BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ DEFAULT now());`);
-  // every category already used by a product becomes a real category automatically
+
   await pool.query(`INSERT INTO categories (name, position) SELECT DISTINCT category, 0 FROM products ON CONFLICT DO NOTHING`);
-  // the owner account always follows ADMIN_USER / ADMIN_PASSWORD (so you can never get locked out)
+
   const u = clean(process.env.ADMIN_USER || 'admin', 40).toLowerCase();
   await pool.query(`INSERT INTO admins (username, pass, role) VALUES ($1,$2,'owner')
     ON CONFLICT (username) DO UPDATE SET pass=EXCLUDED.pass, role='owner'`, [u, hash(process.env.ADMIN_PASSWORD)]);
   await pool.query(`INSERT INTO settings (key, value) VALUES ('whatsapp','201000000000') ON CONFLICT DO NOTHING`);
   for (const [k, v] of [['pay_cod', '1'], ['pay_vodafone', '0'], ['pay_instapay', '0']]) await pool.query(`INSERT INTO settings (key, value) VALUES ($1,$2) ON CONFLICT DO NOTHING`, [k, v]);
-  // one-time cleanup of the old kitchenware demo data, then the supermarket departments
+
   const cleaned = await pool.query(`SELECT 1 FROM settings WHERE key='demo_cleaned'`);
   if (!cleaned.rowCount) {
     await pool.query(`DELETE FROM products WHERE image_id IS NULL AND name = ANY($1)`, [['طقم حلل ستانلس 10 قطعة', 'حلة ضغط 7 لتر', 'صينية تقديم دائرية', 'طقم صواني فرن 3 قطع', 'طقم أكواب زجاج 12 قطعة', 'طاسة تيفال 28 سم']]);
     await pool.query(`DELETE FROM categories c WHERE c.name = ANY($1) AND NOT EXISTS (SELECT 1 FROM products p WHERE p.category=c.name)`, [['حلل وأواني', 'أدوات مطبخ', 'مستلزمات منزلية']]);
     await pool.query(`INSERT INTO settings (key, value) VALUES ('demo_cleaned','1'), ('seeded','1') ON CONFLICT DO NOTHING`);
   }
-  if (!(await pool.query('SELECT 1 FROM categories LIMIT 1')).rowCount) {   // fresh store: ready-made supermarket departments
+  if (!(await pool.query('SELECT 1 FROM categories LIMIT 1')).rowCount) {
     let pos = 1; for (const name of PRESET) await pool.query('INSERT INTO categories (name, icon, position) VALUES ($1,$2,$3) ON CONFLICT DO NOTHING', [name, '', pos++]);
   }
 }
 
-// ---------- public API ----------
 const CONFIG_KEYS = ['banner_auto', 'banner_pin', 'whatsapp', 'messenger', 'address', 'hours', 'facebook', 'instagram', 'tiktok', 'announcement', 'shipping_fee', 'free_over',
   'pay_cod', 'pay_vodafone', 'pay_instapay', 'vodafone_number', 'vodafone_name', 'instapay_handle', 'instapay_name'];
 const getSetting = async (k, d = '') => { const { rows } = await pool.query('SELECT value FROM settings WHERE key=$1', [k]); return rows[0] ? rows[0].value : d; };
@@ -118,7 +115,7 @@ app.get('/api/products', wrap(async (req, res) => {
   res.json(rows.map(p => ({ id: p.id, name: p.name, cat: p.category, price: Number(p.price), old: p.old_price ? Number(p.old_price) : null, desc: p.description, img: p.image_id ? '/img/' + p.image_id : null, in_stock: p.in_stock, featured: p.featured })));
 }));
 
-const trackLog = new Map();   // order tracking guard: 40 lookups / 10 min / IP
+const trackLog = new Map();
 function trackLimited(ip) { const now = Date.now(), t = (trackLog.get(ip) || []).filter(x => now - x < 600000); t.push(now); trackLog.set(ip, t); return t.length > 40; }
 async function findCoupon(code, subtotal) {
   const c = clean(code, 30).toUpperCase(); if (!c) return null;
@@ -164,7 +161,7 @@ app.post('/api/orders', wrap(async (req, res) => {
   if (orderLimited(req.ip)) return res.status(429).json({ error: 'many' });
   const method = ['cod', 'vodafone', 'instapay'].includes(b.payment) ? b.payment : 'cod';
   const on = {}; for (const m of ['cod', 'vodafone', 'instapay']) on[m] = (await getSetting('pay_' + m, m === 'cod' ? '1' : '0')) === '1';
-  if (!Object.values(on).some(Boolean)) on.cod = true;   // never leave the store with no way to pay
+  if (!Object.values(on).some(Boolean)) on.cod = true;
   if (!on[method]) return res.status(400).json({ error: 'method' });
   let proofId = null;
   if (method !== 'cod') {
@@ -191,7 +188,6 @@ app.post('/api/orders', wrap(async (req, res) => {
   res.json({ ok: true, id: r.rows[0].id, shipping, discount, total: after + shipping, payment: method });
 }));
 
-// ---------- admin API ----------
 app.post('/api/login', wrap(async (req, res) => {
   const ip = req.ip; if (limited(ip)) return res.status(429).json({ error: 'many' });
   const { rows } = await pool.query('SELECT * FROM admins WHERE username=$1', [clean(req.body.username, 40).toLowerCase()]);
@@ -258,8 +254,6 @@ app.post('/api/admin/withdraw', auth, owner, wrap(async (req, res) => {
   res.json({ ok: true, count: r.rowCount });
 }));
 
-
-// banners (admin)
 app.get('/api/admin/banners', auth, wrap(async (req, res) => res.json((await pool.query('SELECT * FROM banners ORDER BY position, id')).rows)));
 app.post('/api/admin/banners', auth, wrap(async (req, res) => {
   const b = req.body || {}, title = clean(b.title, 80); if (!title) return res.status(400).json({ error: 'اكتب عنوان البانر' });
@@ -289,7 +283,7 @@ app.delete('/api/admin/banners/:id', auth, wrap(async (req, res) => {
   if (r.rows[0] && r.rows[0].image_id) await pool.query('DELETE FROM images WHERE id=$1', [r.rows[0].image_id]);
   res.json({ ok: true });
 }));
-// coupons (admin)
+
 app.get('/api/admin/coupons', auth, wrap(async (req, res) => res.json((await pool.query('SELECT * FROM coupons ORDER BY id DESC')).rows.map(c => ({ ...c, value: Number(c.value), min_order: Number(c.min_order) })))));
 app.post('/api/admin/coupons', auth, wrap(async (req, res) => {
   const b = req.body || {}, code = clean(b.code, 30).toUpperCase().replace(/[^A-Z0-9_-]/g, ''), kind = b.kind === 'fixed' ? 'fixed' : 'percent', value = Number(b.value);
@@ -302,7 +296,6 @@ app.post('/api/admin/coupons', auth, wrap(async (req, res) => {
 }));
 app.delete('/api/admin/coupons/:id', auth, wrap(async (req, res) => { await pool.query('DELETE FROM coupons WHERE id=$1', [Number(req.params.id)]); res.json({ ok: true }); }));
 
-// categories (admin)
 app.get('/api/admin/categories', auth, wrap(async (req, res) => {
   const { rows } = await pool.query(`SELECT c.id, c.name, c.icon, c.position, (SELECT count(*)::int FROM products p WHERE p.category=c.name) AS products FROM categories c ORDER BY c.position, c.id`);
   res.json(rows);
@@ -336,7 +329,7 @@ app.post('/api/admin/categories/:id/move', auth, wrap(async (req, res) => {
 }));
 app.delete('/api/admin/categories/:id', auth, wrap(async (req, res) => {
   const r = await pool.query('DELETE FROM categories WHERE id=$1 RETURNING name', [Number(req.params.id)]);
-  if (r.rows[0]) {   // products keep working: they move to "عام"
+  if (r.rows[0]) {
     await pool.query(`UPDATE products SET category='عام' WHERE category=$1`, [r.rows[0].name]);
     await pool.query(`INSERT INTO categories (name, position) SELECT 'عام', 999 WHERE EXISTS (SELECT 1 FROM products WHERE category='عام') ON CONFLICT DO NOTHING`);
   }
@@ -380,8 +373,6 @@ app.delete('/api/admin/users/:id', auth, owner, wrap(async (req, res) => {
   await pool.query(`DELETE FROM admins WHERE id=$1 AND role<>'owner'`, [Number(req.params.id)]); res.json({ ok: true });
 }));
 
-// ---------- pages ----------
-// Only the two html files are served (from public/ or from the root, whichever has them), never the server code.
 const page = n => [path.join(__dirname, 'public', n), path.join(__dirname, n)].find(p => fs.existsSync(p));
 const send = n => (req, res) => { const f = page(n); f ? res.sendFile(f) : res.status(404).send('الملف ' + n + ' مش موجود على GitHub'); };
 app.get(['/', '/index.html'], send('index.html'));
