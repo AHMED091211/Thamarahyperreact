@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>المندوب | ثمرة التوحيد</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;text-align:center;font-family:sans-serif;background:#0b1020;color:#fff;padding:20px}button{font:inherit;font-size:1.3rem;padding:18px 36px;border:0;border-radius:16px;background:#ffb41f;color:#1a1204}</style></head>
+<body><h1 id="t"></h1><button id="go">ابدأ التوصيل</button><p id="m">سيب الصفحة دي مفتوحة والشاشة منورة لحد ما تسلّم.</p>
+<script>
+const [id,key]=location.hash.slice(1).split('.'),$=s=>document.querySelector(s);
+$('#t').textContent='طلب #'+id;
+let last=0;
+$('#go').onclick=()=>{
+  $('#go').disabled=true;$('#m').textContent='بنحدد مكانك…';
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
+  navigator.geolocation.watchPosition(async p=>{
+    if(Date.now()-last<4000)return;last=Date.now();
+    try{const r=await fetch('/api/driver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,key,lat:p.coords.latitude,lng:p.coords.longitude})});
+    $('#m').textContent=r.ok?'مكانك بيوصل للزبون. سيب الصفحة مفتوحة.':'الطلب لسه ما اتأكدش أو خلص أو الرابط غلط.'}catch(e){$('#m').textContent='النت فصل، بنحاول تاني.'}
+  },()=>{$('#m').textContent='لازم تسمح بإذن الموقع.';$('#go').disabled=false},{enableHighAccuracy:true});
+};
+</script></body></html>
