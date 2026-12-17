@@ -5,7 +5,6 @@ import { reduce } from '../lib/util';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ظهور ناعم وقت السكرول (GSAP ScrollTrigger). `parts` = selector لأجزاء جوّه العنصر، ولو فاضي العنصر نفسه هو اللي يظهر. */
 export function Reveal({ as: Tag = 'div', parts, y = 26, stagger = 0.12, start = 'top 88%', children, ...rest }) {
   const ref = useRef(null);
   useLayoutEffect(() => {
