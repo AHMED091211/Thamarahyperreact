@@ -1,3 +1,4 @@
+import { getLoc } from './LocationBar';
 import { useEffect, useRef, useState } from 'react';
 import { Ico } from './Ico';
 import { useStore } from '../lib/store';
@@ -92,6 +93,8 @@ export function CartDrawer() {
       .then(r => r.json().then(j => { if (!r.ok) throw j.error || 0; return j; }))
       .then(o => {
         keep([{ addr, zone: zone ? zone.name : '' }, ...saved.filter(a => a.addr !== addr)].slice(0, 5));
+        const l = getLoc();
+        if (l && addr.includes(l.text)) fetch('/api/track/dest', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: o.id, phone, lat: l.lat, lng: l.lng }) }).catch(() => {});
         setOrders(list => [{ id: o.id, phone, total: o.total, at: Date.now() }, ...list.filter(x => x.id !== o.id)].slice(0, 20));
         setReceipt({ id: o.id, items: nItems, discount: o.discount, total: o.total, online, mg });
         setCart({}); setCoupon(null); couponSub.current = -1; setCpn(''); setCmsg({ cls: 'cmsg', text: '' }); setProof(null);
@@ -151,6 +154,7 @@ export function CartDrawer() {
             <button type="button" aria-label="امسح العنوان" onClick={() => keep(saved.filter(x => x !== a))} style={{ width: 40, borderRadius: 12, color: 'inherit', background: 'transparent', border: '1px solid rgba(128,128,128,.35)' }}>×</button>
           </div>
         ))}
+        <button type="button" className="locrow" onClick={() => dispatchEvent(new Event('pick-loc'))}>📍 حدد مكانك على الخريطة</button>
         <textarea id="addr" rows={2} placeholder="العنوان بالتفصيل" autoComplete="street-address" {...field('addr')} />
         <input id="note" placeholder="ملاحظات (اختياري)" {...field('note')} />
         <div className="pay"><h4>طريقة الدفع</h4>
