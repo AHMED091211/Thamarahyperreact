@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Ico } from './Ico';
 import { useStore } from '../lib/store';
-import { num } from '../lib/util';
+import { num, catIcon } from '../lib/util';
 import { scrollToEl, scrollToTop } from '../fx/smooth';
 
 export function TabBar() {
-  const { tab, setTab, favs, totals, openEl, showFavs, openOrders, openCart } = useStore();
+  const { tab, setTab, favs, totals, openEl, showFavs, openOrders, openCart, allCats, cat, pickChip } = useStore();
   const bar = useRef(null);
   const [pill, setPill] = useState({ width: 0, left: 0 });
 
@@ -43,6 +43,12 @@ export function TabBar() {
       {tabBtn('fav', 'heart', 'المفضلة', undefined, favs.length)}
       {tabBtn('orders', 'receipt', 'طلباتي')}
       {tabBtn('cart', 'cart', 'السلة', 'tabCart', totals.cnt)}
+      <div className="side-cats" data-lenis-prevent>
+        <small>الأقسام</small>
+        {allCats.map(c => (
+          <button key={c.name} aria-pressed={cat === c.name} onClick={() => { pickChip('cat', c.name); scrollToEl('#shop'); }}><Ico n={catIcon(c.name) || 'home'} />{c.name}</button>
+        ))}
+      </div>
     </nav>
   );
 }
