@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Ico } from './Ico';
 import { useStore } from '../lib/store';
+import { ls, zonesOf } from '../lib/util';
 import { num, money, msgrUrl, payMethods, resizeImage } from '../lib/util';
 
-const ERR = { proof: 'صورة الإثبات مش واضحة أو كبيرة. جرّب صورة تانية.', many: 'طلبات كتير في وقت قصير. جرّب بعد شوية.', method: 'طريقة الدفع دي مش متاحة حاليا. اختار طريقة تانية.' };
+const ERR = { zone: 'منطقة التوصيل اتغيرت. حدّث الصفحة واختارها تاني.', proof: 'صورة الإثبات مش واضحة أو كبيرة. جرّب صورة تانية.', many: 'طلبات كتير في وقت قصير. جرّب بعد شوية.', method: 'طريقة الدفع دي مش متاحة حاليا. اختار طريقة تانية.' };
 
 function Receipt({ r, onTrack, onClose }) {
   return (
@@ -31,7 +32,10 @@ export function CartDrawer() {
   const { openEl, closeAll, products, cart, setCart, setQty, totals, info, cust, setCust, coupon, setCoupon, toast, burst, setOrders, openOrders } = s;
   const open = openEl === 'cart';
   const { ids, sub, disc, sh } = totals;
-  const fee = Number(info.shipping_fee) || 0, free = Number(info.free_over) || 0;
+  const zones = zonesOf(info), zone = zones.find(z => z.name === cust.zone);
+  const [saved, setSaved] = useState(() => ls.get('thamara_addresses', []));
+  const keep = list => { setSaved(list); ls.set('thamara_addresses', list); };
+  const fee = zones.length ? (zone ? zone.fee : 0) : Number(info.shipping_fee) || 0, free = Number(info.free_over) || 0;
 
   const [cpn, setCpn] = useState('');
   const [cmsg, setCmsg] = useState({ cls: 'cmsg', text: '' });
@@ -84,12 +88,14 @@ export function CartDrawer() {
     if (!ids.length) return setErr('السلة فاضية. أضف منتج الأول.');
     if (!name || !phone || !addr) return setErr('اكتب الاسم ورقم الموبايل والعنوان عشان نوصلك الطلب.');
     if (phone.replace(/\D/g, '').length < 10) return setErr('رقم الموبايل ناقص. اتأكد منه.');
+    if (zones.length && !zone) return setErr('اختار منطقة التوصيل.');
     if (online && !proof) return setErr('ارفع سكرين شوت التحويل الأول عشان نأكد الدفع.');
     setErr(''); setSending(true);
     const nItems = ids.reduce((a, i) => a + cart[i], 0);
-    fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone, address: addr, note, payment: payMethod, coupon: coupon ? coupon.code : undefined, proof: online ? proof : undefined, items: ids.map(i => ({ id: Number(i), qty: cart[i] })) }) })
+    fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, phone, address: addr, zone: zone ? zone.name : undefined, note, payment: payMethod, coupon: coupon ? coupon.code : undefined, proof: online ? proof : undefined, items: ids.map(i => ({ id: Number(i), qty: cart[i] })) }) })
       .then(r => r.json().then(j => { if (!r.ok) throw j.error || 0; return j; }))
       .then(o => {
+        keep([{ addr, zone: zone ? zone.name : '' }, ...saved.filter(a => a.addr !== addr)].slice(0, 5));
         setOrders(list => [{ id: o.id, phone, total: o.total, at: Date.now() }, ...list.filter(x => x.id !== o.id)].slice(0, 20));
         setReceipt({ id: o.id, items: nItems, discount: o.discount, total: o.total, online, mg });
         setCart({}); setCoupon(null); couponSub.current = -1; setCpn(''); setCmsg({ cls: 'cmsg', text: '' }); setProof(null);
@@ -137,6 +143,18 @@ export function CartDrawer() {
         <div className={cmsg.cls} id="cmsg">{cmsg.text}</div>
         <input id="name" placeholder="الاسم" autoComplete="name" {...field('name')} />
         <input id="phone" placeholder="رقم الموبايل" inputMode="tel" autoComplete="tel" {...field('phone')} />
+        {zones.length ? (
+          <select aria-label="منطقة التوصيل" style={{ width: '100%', minHeight: 46, padding: '0 12px', marginBottom: 10, borderRadius: 12, font: 'inherit', fontSize: 16, color: 'inherit', background: 'var(--card, transparent)', border: '1px solid rgba(128,128,128,.35)' }} {...field('zone')}>
+            <option value="">اختار منطقة التوصيل</option>
+            {zones.map(z => <option key={z.name} value={z.name}>{z.name} — {z.fee ? money(z.fee) : 'توصيل مجاني'}{z.time ? ' — ' + z.time : ''}</option>)}
+          </select>
+        ) : null}
+        {saved.map(a => (
+          <div key={a.addr} style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+            <button type="button" aria-pressed={cust.addr === a.addr} onClick={() => setCust(c => ({ ...c, addr: a.addr, zone: a.zone }))} style={{ flex: 1, textAlign: 'start', padding: '8px 12px', borderRadius: 12, font: 'inherit', color: 'inherit', background: 'transparent', border: cust.addr === a.addr ? '2px solid var(--saffron)' : '1px solid rgba(128,128,128,.35)' }}>{a.addr}</button>
+            <button type="button" aria-label="امسح العنوان" onClick={() => keep(saved.filter(x => x !== a))} style={{ width: 40, borderRadius: 12, color: 'inherit', background: 'transparent', border: '1px solid rgba(128,128,128,.35)' }}>×</button>
+          </div>
+        ))}
         <textarea id="addr" rows={2} placeholder="العنوان بالتفصيل" autoComplete="street-address" {...field('addr')} />
         <input id="note" placeholder="ملاحظات (اختياري)" {...field('note')} />
         <div className="pay"><h4>طريقة الدفع</h4>
