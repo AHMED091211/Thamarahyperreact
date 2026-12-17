@@ -140,7 +140,7 @@ app.post('/api/coupon', wrap(async (req, res) => {
 }));
 const driverKey = id => sign('driver:' + id);
 const coords = b => { const la = Number(b.lat), ln = Number(b.lng); return b.lat != null && b.lng != null && Math.abs(la) <= 90 && Math.abs(ln) <= 180 ? [la, ln] : null; };
-app.get('/api/admin/orders/:id/driver-link', auth, wrap(async (req, res) => { const id = Number(req.params.id); res.json({ path: `/driver.html#${id}.${driverKey(id)}` }); }));
+app.get('/api/admin/orders/:id/driver-link', auth, wrap(async (req, res) => { const id = Number(req.params.id); res.json({ path: `/driver.html?v=2#${id}.${driverKey(id)}` }); }));
 app.get('/api/driver', wrap(async (req, res) => {
   const id = Number(req.query.id) || 0;
   if (req.query.key !== driverKey(id)) return res.status(403).json({ error: 'bad' });
@@ -250,6 +250,7 @@ app.delete('/api/admin/products/:id', auth, wrap(async (req, res) => {
   if (r.rows[0] && r.rows[0].image_id) await pool.query('DELETE FROM images WHERE id=$1', [r.rows[0].image_id]);
   res.json({ ok: true });
 }));
+app.get('/api/admin/new', auth, wrap(async (req, res) => { res.set('Cache-Control', 'no-store'); res.json((await pool.query('SELECT id, name, total, status, created_at FROM orders ORDER BY id DESC LIMIT 30')).rows); }));
 app.get('/api/admin/orders', auth, wrap(async (req, res) => res.json((await pool.query('SELECT * FROM orders ORDER BY id DESC LIMIT 300')).rows)));
 app.patch('/api/admin/orders/:id', auth, wrap(async (req, res) => {
   const b = req.body || {}, id = Number(req.params.id);
@@ -405,6 +406,7 @@ app.use(express.static(path.join(__dirname, 'public'), {
   maxAge: '7d', index: false,
   setHeaders: (res, f) => {
     if (/[\\/]assets[\\/]/.test(f)) res.set('Cache-Control', 'public, max-age=31536000, immutable');
+    if (/\.(html|js)$/.test(f) && !/[\\/]assets[\\/]/.test(f)) res.set('Cache-Control', 'no-cache');
     if (/sw\.js$|manifest\.webmanifest$/.test(f)) res.set('Cache-Control', 'no-cache');
     if (/\.webmanifest$/.test(f)) res.type('application/manifest+json');
     if (/sw\.js$/.test(f)) res.set('Service-Worker-Allowed', '/');
