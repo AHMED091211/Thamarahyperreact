@@ -8,6 +8,13 @@ const pool = new Pool({ connectionString: URL_, ssl: /localhost|127\.0\.0\.1/.te
 const SECRET = process.env.SESSION_SECRET || 'change-me-' + process.env.ADMIN_PASSWORD;
 const app = express();
 app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'; object-src 'none'; base-uri 'self'",
+    'Referrer-Policy': 'strict-origin-when-cross-origin', 'Permissions-Policy': 'geolocation=(self), camera=(), microphone=()' });
+  if (req.secure) res.set('Strict-Transport-Security', 'max-age=31536000');
+  next();
+});
 if (compression) app.use(compression());
 app.use(express.json({ limit: '4mb' }));
 
@@ -133,6 +140,7 @@ app.get('/api/banners', wrap(async (req, res) => {
   res.json(rows.map(b => ({ id: b.id, title: b.title, sub: b.subtitle, cta: b.cta, cat: b.link_cat, tone: b.tone, img: b.image_id ? '/img/' + b.image_id : null })));
 }));
 app.post('/api/coupon', wrap(async (req, res) => {
+  if (trackLimited(req.ip)) return res.status(429).json({ error: 'many' });
   const r = await findCoupon(req.body.code, Number(req.body.subtotal) || 0);
   if (!r) return res.status(400).json({ error: 'empty' });
   if (r.error) return res.status(400).json(r);
@@ -144,7 +152,7 @@ app.get('/api/admin/orders/:id/driver-link', auth, wrap(async (req, res) => { co
 app.get('/api/driver', wrap(async (req, res) => {
   const id = Number(req.query.id) || 0;
   if (req.query.key !== driverKey(id)) return res.status(403).json({ error: 'bad' });
-  const { rows } = await pool.query('SELECT name, phone, address, total, payment_method, dest_lat, dest_lng, status FROM orders WHERE id=$1', [id]);
+  const { rows } = await pool.query('SELECT name, phone, address, total, payment_method, dest_lat, dest_lng, status FROM orders WHERE id=$1 AND status IN (\'new\',\'confirmed\',\'preparing\',\'onway\')', [id]);
   res.set('Cache-Control', 'no-store'); res.status(rows[0] ? 200 : 404).json(rows[0] || {});
 }));
 app.post('/api/driver', wrap(async (req, res) => {
@@ -388,7 +396,7 @@ app.get('/api/admin/stats', auth, wrap(async (req, res) => {
 app.get('/api/admin/users', auth, owner, wrap(async (req, res) => res.json((await pool.query('SELECT id, username, role FROM admins ORDER BY id')).rows)));
 app.post('/api/admin/users', auth, owner, wrap(async (req, res) => {
   const u = clean(req.body.username, 40).toLowerCase(), p = String(req.body.password || '');
-  if (!/^[a-z0-9_.-]{3,40}$/.test(u) || p.length < 6) return res.status(400).json({ error: 'اسم المستخدم حروف إنجليزي/أرقام (3 على الأقل) وكلمة السر 6 على الأقل' });
+  if (!/^[a-z0-9_.-]{3,40}$/.test(u) || p.length < 10) return res.status(400).json({ error: 'اسم المستخدم حروف إنجليزي/أرقام (3 على الأقل) وكلمة السر 10 على الأقل' });
   const r = await pool.query(`INSERT INTO admins (username, pass) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING id`, [u, hash(p)]);
   r.rowCount ? res.json({ ok: true }) : res.status(409).json({ error: 'الاسم ده موجود قبل كده' });
 }));
@@ -413,4 +421,5 @@ app.use(express.static(path.join(__dirname, 'public'), {
   }
 }));
 
+app.use((err, req, res, next) => { console.error(err.message); if (res.headersSent) return next(err); res.status(err.status || 500).json({ error: 'server' }); });
 init().then(() => app.listen(process.env.PORT || 3000, () => console.log('ثمرة التوحيد شغال'))).catch(e => { console.error(e); process.exit(1); });
