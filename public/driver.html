@@ -1,15 +1,37 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>المندوب | ثمرة التوحيد</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;text-align:center;font-family:sans-serif;background:#0b1020;color:#fff;padding:20px}button{font:inherit;font-size:1.3rem;padding:18px 36px;border:0;border-radius:16px;background:#ffb41f;color:#1a1204}</style></head>
-<body><h1 id="t"></h1><button id="go">ابدأ التوصيل</button><p id="m">سيب الصفحة دي مفتوحة والشاشة منورة لحد ما تسلّم.</p>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css"><script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script><style>#map{height:52vh;border-radius:18px;overflow:hidden}a{color:#ffb41f;font-size:1.1rem}body{margin:0;min-height:100vh;display:flex;flex-direction:column;gap:12px;text-align:center;font-family:sans-serif;background:#0b1020;color:#fff;padding:20px}button{font:inherit;font-size:1.3rem;padding:18px 36px;border:0;border-radius:16px;background:#ffb41f;color:#1a1204}</style></head>
+<body><h1 id="t"></h1><div id="map"></div><p id="info"></p><p id="km"></p><a id="nav" target="_blank" rel="noopener" hidden>افتح الملاحة في خرائط جوجل</a><a id="call" hidden>اتصل بالعميل</a><button id="go">ابدأ التوصيل</button><p id="m">سيب الصفحة دي مفتوحة والشاشة منورة لحد ما تسلّم.</p>
 <script>
 const [id,key]=location.hash.slice(1).split('.'),$=s=>document.querySelector(s);
 $('#t').textContent='طلب #'+id;
-let last=0;
+let last=0,dest,map,me,house,routed=0;
+try{maplibregl.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js',true)?.catch?.(()=>{});
+map=new maplibregl.Map({container:'map',style:'https://tiles.openfreemap.org/styles/bright',center:[31.2357,30.0444],zoom:10,dragRotate:false});}catch(e){}
+fetch(`/api/driver?id=${id}&key=${key}`).then(r=>r.ok?r.json():null).then(o=>{
+  if(!o)return;
+  $('#info').textContent=`${o.name} · ${o.address} · ${o.total} ج.م${o.payment_method==='cod'?' (كاش)':''}`;
+  $('#call').href='tel:'+o.phone;$('#call').hidden=false;
+  dest=o.dest_lat!=null?[o.dest_lng,o.dest_lat]:null;
+  $('#nav').href='https://www.google.com/maps/dir/?api=1&travelmode=driving&destination='+encodeURIComponent(dest?o.dest_lat+','+o.dest_lng:o.address);$('#nav').hidden=false;
+  if(dest&&map){house=new maplibregl.Marker({color:'#1552d6'}).setLngLat(dest).addTo(map);map.jumpTo({center:dest,zoom:15});}
+});
+async function draw(at){
+  if(!map)return;
+  me=me||new maplibregl.Marker({color:'#ff8a1f'}).setLngLat(at).addTo(map);me.setLngLat(at);
+  if(!dest){map.easeTo({center:at,zoom:16});return}
+  if(Date.now()-routed<15000||!map.isStyleLoaded())return;routed=Date.now();
+  try{const r=(await(await fetch(`https://router.project-osrm.org/route/v1/driving/${at};${dest}?overview=full&geometries=geojson`)).json()).routes[0];
+  const data={type:'Feature',geometry:r.geometry};
+  if(map.getSource('way'))map.getSource('way').setData(data);else{map.addSource('way',{type:'geojson',data});map.addLayer({id:'way',type:'line',source:'way',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#1552d6','line-width':6}})}
+  $('#km').textContent=`${(r.distance/1000).toFixed(1)} كم · ${Math.ceil(r.duration/60)} دقيقة`;
+  map.fitBounds(new maplibregl.LngLatBounds(at,at).extend(dest),{padding:50,maxZoom:16});}catch(e){}
+}
 $('#go').onclick=()=>{
   $('#go').disabled=true;$('#m').textContent='بنحدد مكانك…';
   if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{});
   navigator.geolocation.watchPosition(async p=>{
+    draw([p.coords.longitude,p.coords.latitude]);
     if(Date.now()-last<4000)return;last=Date.now();
     try{const r=await fetch('/api/driver',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,key,lat:p.coords.latitude,lng:p.coords.longitude})});
     $('#m').textContent=r.ok?'مكانك بيوصل للزبون. سيب الصفحة مفتوحة.':'الطلب لسه ما اتأكدش أو خلص أو الرابط غلط.'}catch(e){$('#m').textContent='النت فصل، بنحاول تاني.'}
